@@ -1,5 +1,9 @@
 # Status
 
+## 2026-11-24: Approved and released 🎉
+
+Hayden Keys 1.0 (build 55, with the three tips) was approved by App Review and released on the App Store in 175 countries on 24 Nov 2026 (status Ready for Sale).
+
 ## 2026-11-10: Rejected again (Tip jar not found), fixed and resubmitted with build 55
 
 - **Real cause:** the Tip jar never appeared in the iOS app. `SceneDelegate.swift` created a plain `CAPBridgeViewController`, so the custom bridge view controller that registers the TipJar and SongRecognizer plugins was never used (song recognition never worked natively either). Fixed in SceneDelegate, plus `js/native-plugin.js`, which falls back to `Capacitor.nativePromise` (the app doesn't load @capacitor/core, so `registerPlugin` doesn't exist). Verified on the iPad simulator: Tip jar shows and loads Apple's prices ($1 / $5 / $10).
