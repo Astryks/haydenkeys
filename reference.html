@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: capacitor: https://*.mzstatic.com; media-src 'self' data: blob: capacitor:; font-src 'self' data:; connect-src 'self' data: blob: capacitor: https://itunes.apple.com; frame-src https://www.youtube-nocookie.com; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'" />
+<meta name="referrer" content="strict-origin-when-cross-origin" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>Piano Keyboard Notes &amp; Chord Chart Reference - Hayden Keys</title>
+<meta name="description" content="An optional reference: every note name on the keyboard, and a short glossary of common chords. You don't need this to follow the lessons." />
+<link rel="canonical" href="https://haydenkeys.com/reference.html" />
+<link rel="icon" href="assets/icons/icon-32.png" sizes="32x32" type="image/png" />
+<link rel="apple-touch-icon" href="assets/icons/icon-180.png" />
+<meta name="theme-color" content="#fdf6fa" />
+<link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <header class="hk-header">
+    <img src="assets/mascot-square.png" alt="Hayden Keys mascot: a hand-drawn panda playing an upright piano" class="hk-logo" />
+    <h1>Hayden Keys</h1>
+    <p class="hk-tagline">Learn any song in the piano for free!</p>
+  </header>
+
+  <main>
+    <section class="hk-panel">
+      <div class="hk-how">
+        <h2>Keyboard &amp; chord reference</h2>
+        <p class="hk-how-sub">Totally optional. The lessons teach you everything when you need it. This page is here
+           if you're curious to look ahead.</p>
+
+        <section class="hk-how-section">
+          <h3>Every note name, labeled</h3>
+          <p>Piano keys repeat in a pattern of 12 (7 white, 5 black), from low to high. Here are about two and a half
+             octaves, each key labeled with its name:</p>
+          <div id="hk-reference-keyboard" class="hk-keyboard-wrap"></div>
+        </section>
+
+        <section class="hk-how-section">
+          <h3>Common chords, spelled out</h3>
+          <p>A chord is named after its <strong>root</strong>, the note it's built from (usually its lowest note). Here are the ones you'll meet first:</p>
+          <div id="hk-reference-glossary"></div>
+        </section>
+      </div>
+    </section>
+  </main>
+
+  <footer class="hk-footer">
+    <p><a href="index.html">&larr; Back to Hayden Keys</a></p>
+  </footer>
+
+  <script type="module" src="js/reference.js"></script>
+</body>
+</html>
