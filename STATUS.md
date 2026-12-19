@@ -1,5 +1,22 @@
 # Status
 
+## 2026-12-19 (AEST): Security pass
+
+**Done**
+- **Internal notes were public on the live site.** The old deploy published the whole repo, so `STATUS.md`, `ios/*.md`, `scripts/` etc. could be opened on haydenkeys.com. The deploy now publishes only the site files (allowlist: html pages, `assets/ css/ js/ learn/ songs/`, manifest, `sw.js`, robots, sitemap, llms.txt; `*.md` and source maps are deleted from the published copy). **How the site is published now:** GitHub Pages is set to *Deploy from a branch* and serves the `gh-pages` branch, which holds only the site files (the Actions deploy had stalled in Oct, see 2026-10-07). PR #8 (`security/publish-gh-pages`) adds `.github/workflows/publish-site.yml`, which on every push to `main` copies the allowlist to `gh-pages`, and deletes the old `deploy-pages.yml`. New site files must be added to that allowlist (today's `js/boot.js` and `js/reference.js` are inside `js/`, already covered).
+- **No AI / scraper bots.** `robots.txt` now refuses AI training, AI answer-engine and scraper crawlers (GPTBot, ChatGPT-User, OAI-SearchBot, ClaudeBot, Claude-Web, Claude-SearchBot, Claude-User, anthropic-ai, PerplexityBot, Perplexity-User, CCBot, Google-Extended, Applebot-Extended, Bytespider, Amazonbot, meta-externalagent, FacebookBot, cohere-ai, Diffbot, ImagesiftBot, Omgilibot, Timpibot, YouBot and others). Normal search engines (Google, Bing, Apple/Siri, DuckDuckGo...) are still allowed, so SEO is unchanged. **This reverses the earlier "AI crawlers welcome" choice**, per the owner's instruction. `scripts/build-seo.mjs` writes the same rules, so re-running it keeps them.
+- **Content-Security-Policy on every page** (index, privacy, support, reference, all learn/ and songs/ pages, and in the generator): scripts only from this site, no inline scripts, network only to this site + the iTunes Search API, images also from Apple's artwork CDN, video frames only from youtube-nocookie.com, no plugins, `base-uri`/`form-action` locked. Also `Referrer-Policy: strict-origin-when-cross-origin`. The inline scripts moved to `js/boot.js` (native flag, iOS fetch shim, service-worker registration, rotate-tip dismiss) and `js/reference.js`; `sw.js` precaches them and its cache version was bumped.
+- **Tested:** staged the site exactly like the deploy, checked every local file referenced from html/js/css/sw.js/manifest exists in the published copy (0 missing), served it locally and loaded it in headless Chrome: no CSP violations, no JS errors, iTunes search, album art and the YouTube embed still load, a request to any other site is blocked, the service worker registers, the rotate tip still dismisses.
+- **GitHub:** Dependabot alerts and Dependabot security updates turned on. Secret scan of the whole git history: no API keys or private keys found. No photos with GPS location in the repo.
+- **Repo visibility:** stays **public** on purpose: GitHub Free cannot serve Pages from a private repo. Nothing secret is in it (checked); internal notes are no longer published on the site.
+
+**Still for the owner**
+- Merge PR #8 (`security/publish-gh-pages`) first, so pushes to `main` update `gh-pages`; then merge the `security/hardening-2026-12` PR (the site keeps the old robots/CSP until both are in). Until PR #8 is merged, `gh-pages` only changes if someone copies the files over by hand.
+- Before the next iOS build: `index.html` (bundled into the app) now has the CSP and loads `js/boot.js`. Smoke-test the app once on a device/simulator (tuner mic, song upload/transcribe, video taps, tip jar) before submitting.
+- `robots.txt` is a request, not a lock: polite bots obey it, bad bots ignore it, and GitHub Pages cannot block anyone server-side. For real enforcement put the domain behind Cloudflare (free plan): turn on "Block AI bots" and Bot Fight Mode.
+- `llms.txt` is still published (it is a summary written for AI tools). Delete it from the site and from `scripts/build-seo.mjs` if you want no AI-facing content at all.
+- GitHub Pages settings: keep **Enforce HTTPS** on. Turn on 2FA (passkey) on the GitHub account if not already.
+
 ## 2026-11-24: Approved and released 🎉
 
 Hayden Keys 1.0 (build 55, with the three tips) was approved by App Review and released on the App Store in 175 countries on 24 Nov 2026 (status Ready for Sale).

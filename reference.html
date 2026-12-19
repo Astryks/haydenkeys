@@ -2,6 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: capacitor: https://*.mzstatic.com; media-src 'self' data: blob: capacitor:; font-src 'self' data:; connect-src 'self' data: blob: capacitor: https://itunes.apple.com; frame-src https://www.youtube-nocookie.com; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'" />
+<meta name="referrer" content="strict-origin-when-cross-origin" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 <title>Piano Keyboard Notes &amp; Chord Chart Reference - Hayden Keys</title>
 <meta name="description" content="An optional reference: every note name on the keyboard, and a short glossary of common chords. You don't need this to follow the lessons." />
@@ -45,43 +47,6 @@
     <p><a href="index.html">&larr; Back to Hayden Keys</a></p>
   </footer>
 
-  <script type="module">
-    import { renderKeyboard } from "./js/keyboard.js";
-    import { LESSON1_CHORDS, LESSON5_CHORD, LESSON2_DEGREES } from "./js/lessons-data.js";
-
-    const kb = renderKeyboard(document.getElementById("hk-reference-keyboard"), { startMidi: 48, endMidi: 79 });
-    for (let midi = 48; midi <= 79; midi++) {
-      const el = kb.getKeyElement(midi);
-      if (!el) continue;
-      const label = document.createElement("div");
-      label.className = "hk-ref-keylabel";
-      // Black keys carry both names (sharp and flat) — lessons use both,
-      // e.g. F# in the D chord and Bb in My Funny Valentine.
-      const NOTE_NAMES = ["C", "C#<br>Db", "D", "D#<br>Eb", "E", "F", "F#<br>Gb", "G", "G#<br>Ab", "A", "A#<br>Bb", "B"];
-      const pc = ((midi % 12) + 12) % 12;
-      label.innerHTML = NOTE_NAMES[pc];
-      el.appendChild(label);
-    }
-
-    // Glossary pulled straight from the same real, already-verified data
-    // the lessons themselves use — not invented fresh for this page.
-    const bm = LESSON2_DEGREES.find((d) => d.letter === "Bm");
-    const chords = [
-      { letter: "G", ...LESSON1_CHORDS.G },
-      { letter: "D", ...LESSON1_CHORDS.D },
-      { letter: "Em", ...LESSON1_CHORDS.Em },
-      { letter: "C", ...LESSON1_CHORDS.C },
-      { letter: "Am", notes: LESSON5_CHORD.notes },
-      { letter: "Bm", notes: bm ? bm.notes : [] },
-    ];
-    const NOTE_NAMES2 = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"];
-    function noteName(midi) {
-      return NOTE_NAMES2[((midi % 12) + 12) % 12];
-    }
-    const glossaryEl = document.getElementById("hk-reference-glossary");
-    glossaryEl.innerHTML = `<ul class="hk-ref-glossary-list">${chords.map((c) =>
-      `<li><strong>${c.letter}</strong>: ${c.notes.map(noteName).join(", ")}</li>`
-    ).join("")}</ul>`;
-  </script>
+  <script type="module" src="js/reference.js"></script>
 </body>
 </html>
