@@ -163,9 +163,12 @@ function initPracticeHome(root) {
       if (!file) return;
       try {
         const notes = await transcribeFile(file, (t) => { status.textContent = t; });
-        status.textContent = "Done! Saved to My songs.";
-        saveUpload(file, notes);
+        status.textContent = "Done!";
         renderTranscribedPlayback(root.querySelector("#hk-ph-playback"), notes, { file });
+        const saved = await saveUpload(file, notes);
+        status.textContent = saved
+          ? "Done! Saved to My songs."
+          : "Done! You can play it now, but it couldn't be saved to My songs. If your device is full, removing an older song there may help.";
       } catch (err) {
         status.textContent = err.message;
       }

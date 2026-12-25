@@ -161,7 +161,7 @@ disappoints users and hurts ratings).
 ## Support URL
 
 ```
-https://github.com/Astryks/haydenkeys/issues
+https://haydenkeys.com/support.html
 ```
 
 ## Marketing URL

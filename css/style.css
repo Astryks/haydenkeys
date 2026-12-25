@@ -1687,3 +1687,9 @@ body.hk-lesson-open .hk-lesson-topbar { padding-top: 6px !important; }
 .hk-now-where { flex-basis: 100%; margin: 2px 0 0; font-size: 12px; }
 .hk-part-pick-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .hk-part-pick-3 .hk-part small { font-size: 0.72rem; text-align: center; }
+
+/* Pinch zoom is allowed. iPhones also zoom in by themselves when a text box or
+   menu smaller than 16px is tapped, so keep these at 16px on touch screens. */
+@media (pointer: coarse) {
+  input[type="search"], select { font-size: 16px !important; }
+}
