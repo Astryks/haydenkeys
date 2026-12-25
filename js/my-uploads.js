@@ -22,16 +22,17 @@ async function tx(mode, fn) {
     const out = fn(t.objectStore(STORE));
     t.oncomplete = () => resolve(out && "result" in out ? out.result : undefined);
     t.onerror = () => reject(t.error);
+    t.onabort = () => reject(t.error); // how a full disk is reported
   });
 }
 
 async function saveUpload(file, notes) {
   try {
-    const all = await listUploads();
-    const extra = all.slice(MAX - 1);
-    for (const old of extra) await deleteUpload(old.id);
     const item = { id: `${Date.now()}`, name: file.name.replace(/\.[^.]+$/, ""), type: file.type, date: Date.now(), notes, blob: file };
+    // Save first: if there's no room, the older songs are still there.
     await tx("readwrite", (s) => s.put(item));
+    const extra = (await listUploads()).slice(MAX);
+    for (const old of extra) await deleteUpload(old.id).catch(() => {}); // tried again next time
     return item;
   } catch (e) {
     console.warn("Hayden Keys: couldn't save the upload", e);
