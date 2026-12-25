@@ -1,6 +1,6 @@
 # Status
 
-## 2026-12-25: Low audit findings (in review on `fix/audit-low-findings`, not live until merged)
+## 2026-12-25: Low audit findings (PR #10, `a285b54`; website live, iPhone app needs a new build)
 
 Asked: "fix it all, update STATUS.md and git with full context". These are the low findings from the 25 Dec audit; there were no serious or medium ones for this project.
 
