@@ -1,5 +1,9 @@
 # Status
 
+## 2026-12-26: Last library warnings fixed (build tool only; website and app unchanged)
+
+GitHub listed 3 medium warnings (`glob`, and `minimatch` twice). Both come only with Capacitor's command-line tool, which builds the iPhone app; neither is in the website or the app. `rimraf` 6.1.5 brings fixed versions of both (glob 15, minimatch 11), and Capacitor already allows it. Only `package-lock.json` changed. `npm audit` finds 0. No new app build is needed for this.
+
 ## 2026-12-25: Low audit findings (PR #10, `a285b54`; website live, iPhone app needs a new build)
 
 Asked: "fix it all, update STATUS.md and git with full context". These are the low findings from the 25 Dec audit; there were no serious or medium ones for this project.
