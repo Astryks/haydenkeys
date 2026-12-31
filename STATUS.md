@@ -21,7 +21,7 @@ Asked: "some chords are wrong in jaxx and hayden, audit it all", check the other
 
 **Data files:** `js/song-detail-data.js` was corrected by hand. Don't regenerate it from the research files or these fixes are lost.
 
-**App Store:** version 1.1, build 56. @@STORE@@
+**App Store:** version 1.1, build 56. The 1.1 page in App Store Connect is filled in (release automatically after approval) and the build is archived, but **not uploaded or submitted yet**: Xcode needs the owner to sign in again (Settings, then Accounts).
 **Offline cache:** `hayden-keys-v48`.
 
 ## 2026-12-26: Last library warnings fixed (build tool only; website and app unchanged)
