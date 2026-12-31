@@ -1,5 +1,29 @@
 # Status
 
+## 2026-12-31: Song chords audited, better upload chords, version 1.1
+
+Asked: "some chords are wrong in jaxx and hayden, audit it all", check the other agent's list, test uploads, then update the websites and the App Store.
+
+**How each song was checked:** the bar-by-bar chart was played against a 30-second store preview of the recording (nothing saved but note lists), then compared with published chord sites and the real track length. Most errors were timing: right chords, changing at the wrong rate.
+
+**Charts corrected (23)**: Sunflower, Jerusalema, Budapest, Radioactive, Say You Won't Let Go, Someday, Hallelujah, The Night We Met, When I Was Your Man, Banana Pancakes, Creep, Marigold, Sunny Day, Papaoutai, Tage wie diese, La Bamba, Through the Night, Like a Star, Je veux, Anak, Angels, Aïcha, Tennessee Whiskey.
+**Main chords corrected:** Ya Lili (Gm F Cm Dm), Starboy, Anak, La Bamba, Jerusalema, Sweater Weather.
+
+**So it can't drift again:** `SONG_STRUCTURES` is now worked out from the bar-by-bar chart (`structureFromChart()` in `js/songs-data.js`). Before, the two were kept by hand and about 150 songs disagreed.
+
+**Upload a song:** new `js/chord-finder.js` (same file idea in both apps) weighs the key, the bass and which chords usually follow each other. `node scripts/test-upload-chords.mjs` scores it on 24 known songs: 91.6% of the time on the right chord (81% before); it fails under 90%. On 153 real recordings it agrees with our charts 78% of the time on average, because full mixes are harder. Tried and dropped: also choosing the key from all the notes heard (no gain over the 153). It names plain major and minor chords only.
+
+**The other agent's list (`hayden-jaxx-chord-fixes-complete.md`):** right about Levitating, When I Was Your Man, Hallelujah, Like a Star and Ya Lili. Not used: its Lucid Dreams chords, which the recording didn't support.
+
+**Not checked against a recording (no preview found; charts only):** 20 songs, mostly traditional tunes and jazz standards, plus Amr Diab, Teresa Teng, SMAP and Kyu Sakamoto. Classical pieces come from scores and weren't measured.
+
+**Left alone, not proven either way:** jazz standards, Summertime, Guantanamera, Ya Rayah, Have Yourself a Merry Little Christmas, Kal Ho Naa Ho and Heart and Soul (previews are other versions or keys); Gin and Juice, One Dance, Lucid Dreams (too little harmony to measure); Fade to Black, Iron Man, Sad but True (riffs, not chords). Beanie is in F as published; the recording sounds a semitone lower.
+
+**Data files:** `js/song-detail-data.js` was corrected by hand. Don't regenerate it from the research files or these fixes are lost.
+
+**App Store:** version 1.1, build 56. @@STORE@@
+**Offline cache:** `hayden-keys-v48`.
+
 ## 2026-12-26: Last library warnings fixed (build tool only; website and app unchanged)
 
 GitHub listed 3 medium warnings (`glob`, and `minimatch` twice). Both come only with Capacitor's command-line tool, which builds the iPhone app; neither is in the website or the app. `rimraf` 6.1.5 brings fixed versions of both (glob 15, minimatch 11), and Capacitor already allows it. Only `package-lock.json` changed. `npm audit` finds 0. No new app build is needed for this.
