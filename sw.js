@@ -6,7 +6,7 @@
 // bundled in these same JS files, so no separate data-fetching to
 // worry about). Bump CACHE_NAME on every
 // deploy that changes shell files so old caches are dropped on activate.
-const CACHE_NAME = "hayden-keys-v47";
+const CACHE_NAME = "hayden-keys-v48";
 const APP_SHELL = [
   "./",
   "./index.html",
@@ -71,6 +71,7 @@ const APP_SHELL = [
   "./js/songs-data.js",
   "./js/staff.js",
   "./js/storage.js",
+  "./js/chord-finder.js",
   "./js/transcribe.js",
   "./js/transcribe-detail.js",
   "./js/world-songs.js",
