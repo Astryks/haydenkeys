@@ -191,7 +191,7 @@ function createPracticePlayer({
 
   function frame(now) {
     if (!running) return;
-    const dt = lastFrame === null ? 0 : Math.min(0.1, (now - lastFrame) / 1000);
+    const dt = lastFrame === null ? 0 : Math.min(1.0, (now - lastFrame) / 1000);
     lastFrame = now;
     let next = clock + dt;
     // Wait mode: time can't pass a step until it's played.

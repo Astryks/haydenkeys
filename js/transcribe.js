@@ -9,6 +9,7 @@
 // visualizer built just for uploads.
 
 import { renderKeyboard, playTone, midiToName } from "./keyboard.js";
+import { findChords } from "./chord-finder.js";
 import { nativePlugin } from "./native-plugin.js";
 import { renderNoteHighway } from "./note-highway.js";
 import { playBeat } from "./drums.js";
@@ -523,75 +524,15 @@ let lastPianoCheck = null;
 // Item 57: "Easy mode" = the song's CHORDS, as simple shapes you can
 // actually play. (Item 56's version only thinned the raw notes out,
 // which still left awkward 4-note clusters spread over the keyboard.)
-// For each time window, every detected note adds its overlap time to
-// its pitch class (bass notes count extra — they usually spell the
-// root); each of the 24 major/minor triads is scored by how much of
-// that weight its 3 notes cover minus a penalty for weight outside it,
-// with a small bonus when the bass note is the chord's root. The
-// winner is drawn as a beginner shape: left hand = the root below
-// Middle C, right hand = the root-position triad in the octave around
-// Middle C. Back-to-back windows with the same chord merge into one
-// held block. A best guess from the recording — labelled as such.
-// Spellings as most chord charts write them (Eb/Ab/Bb majors, C#m/F#m/G#m minors).
-const MAJOR_NAMES = ["C", "Db", "D", "Eb", "E", "F", "F#", "G", "Ab", "A", "Bb", "B"];
-const MINOR_NAMES = ["Cm", "C#m", "Dm", "D#m", "Em", "Fm", "F#m", "Gm", "G#m", "Am", "Bbm", "Bm"];
-function chordName(pc, minor) {
-  return (minor ? MINOR_NAMES : MAJOR_NAMES)[pc];
-}
-
-// `keyProfile` = the whole song's pitch-class weights (0-1). When a
-// moment only has a root and fifth (no third — common in bass + power
-// chords), major and minor tie; the song's own key decides which third
-// it most likely is, instead of always picking major (which put
-// non-key chords like Ab major into a B-major song).
-function recognizeChord(weights, bassPc, keyProfile) {
-  const total = weights.reduce((a, b) => a + b, 0);
-  if (total < 0.05) return null;
-  let best = null;
-  for (let root = 0; root < 12; root++) {
-    for (const minor of [false, true]) {
-      const pcs = [root, (root + (minor ? 3 : 4)) % 12, (root + 7) % 12];
-      const inside = pcs.reduce((a, pc) => a + weights[pc], 0);
-      const third = (root + (minor ? 3 : 4)) % 12;
-      let score = inside - 0.5 * (total - inside) + (bassPc === root ? 0.15 * total : 0);
-      if (keyProfile) score += 0.1 * total * keyProfile[third];
-      // The chord must actually contain its root and third or fifth.
-      if (weights[root] < 0.05 * total) score -= total;
-      if (!best || score > best.score) best = { root, minor, score };
-    }
-  }
-  return best;
-}
-
-function simplifyToChords(highwayNotes, { windowSec = 1, offsetSec = 0 } = {}) {
-  if (!highwayNotes.length) return [];
-  const end = Math.max(...highwayNotes.map((n) => n.time + n.duration));
-  const keyProfile = new Array(12).fill(0);
-  highwayNotes.forEach((n) => { keyProfile[n.midi % 12] += n.duration; });
-  const maxPc = Math.max(...keyProfile) || 1;
-  for (let i = 0; i < 12; i++) keyProfile[i] /= maxPc;
-  const blocks = [];
-  for (let t = Math.max(0, offsetSec % windowSec); t < end; t += windowSec) {
-    const w = new Array(12).fill(0);
-    let bass = null;
-    highwayNotes.forEach((n) => {
-      const ov = Math.min(t + windowSec, n.time + n.duration) - Math.max(t, n.time);
-      if (ov <= 0) return;
-      w[n.midi % 12] += ov * (n.midi < 52 ? 1.5 : 1);
-      if (n.midi < 55 && (!bass || n.midi < bass.midi || (n.midi === bass.midi && ov > bass.ov))) bass = { midi: n.midi, ov };
-    });
-    const chord = recognizeChord(w, bass ? bass.midi % 12 : null, keyProfile);
-    const prev = blocks[blocks.length - 1];
-    if (!chord) continue;
-    if (prev && prev.root === chord.root && prev.minor === chord.minor && Math.abs(prev.end - t) < 1e-6) {
-      prev.end = t + windowSec;
-      continue;
-    }
-    blocks.push({ root: chord.root, minor: chord.minor, start: t, end: t + windowSec });
-  }
+// chord-finder.js reads the whole song and finds the chords; each one is
+// drawn as a beginner shape: left hand = the root below Middle C, right hand
+// = the root-position triad in the octave around Middle C. A best guess from
+// the recording, labelled as such.
+function simplifyToChords(highwayNotes) {
+  const blocks = findChords(highwayNotes).chords;
   const out = [];
   blocks.forEach((b) => {
-    const label = chordName(b.root, b.minor);
+    const label = b.name;
     let rh = 60 + b.root;
     if (rh > 66) rh -= 12; // keep the right hand's root within F#3..F#4, around Middle C
     const triad = [rh, rh + (b.minor ? 3 : 4), rh + 7];
@@ -767,14 +708,7 @@ function renderTranscribedPlayback(container, notes, { file = null } = {}) {
   const beatGuess = grid
     ? { beatSec: grid.beatSec, offsetSec: bars[0] ?? grid.beats[0], bpm: grid.bpm }
     : estimateBeat(detailedNotes);
-  // Easy chords change at most every 2 beats when the tempo is known
-  // (every second otherwise) — about as fast as a beginner can follow.
-  // Slow songs (a beat of 0.75s or more) can change chord every beat;
-  // faster ones get two beats per chord so it stays playable.
-  const chordWindow = beatGuess ? (beatGuess.beatSec >= 0.75 ? beatGuess.beatSec : beatGuess.beatSec * 2) : 1;
-  const easyNotes = simplifyToChords(detailedNotes, beatGuess
-    ? { windowSec: chordWindow, offsetSec: beatGuess.offsetSec }
-    : {});
+  const easyNotes = simplifyToChords(detailedNotes);
   const SPEEDS = [0.5, 0.75, 1];
   const beat = beatGuess;
 
@@ -866,7 +800,7 @@ function renderTranscribedPlayback(container, notes, { file = null } = {}) {
   }
   updateSummary();
   // Finer chord windows (one beat) for matching than for playing.
-  showSongMatches(container.querySelector("#hk-upload-match"), simplifyToChords(detailedNotes, { windowSec: beatGuess ? beatGuess.beatSec : 0.5, offsetSec: beatGuess ? beatGuess.offsetSec : 0 }));
+  showSongMatches(container.querySelector("#hk-upload-match"), easyNotes);
 
   container.querySelector("#hk-upload-guess")?.addEventListener("click", (e) => {
     e.currentTarget.disabled = true;

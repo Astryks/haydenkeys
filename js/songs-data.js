@@ -1,5 +1,6 @@
 import { WORLD_SONGS, WORLD_LANGUAGES, WORLD_ALSO } from "./world-songs.js";
 import { VERIFIED } from "./song-verified.js";
+import { SONG_DETAIL } from "./song-detail-data.js";
 
 // Curated 25-song library for Hayden Keys.
 //
@@ -4898,13 +4899,13 @@ const APPROX_STRUCTURES = new Set(["Van Gogh", "Where Is My Mind?", "Linger", "B
 const DEGREE_FIXES = {
   "Valerie": "Imaj7 - ii7 - IV - iii",
   "Hava Nagila": "I - iv - bvii - I7",
-  "Jerusalema": "vi - IV - I - V",
+  "Jerusalema": "I - vi - IV - V",
   "Zombie": "i - VImaj7 - III - VII",
   "Despacito": "i - VI - III - VII",
   "Angels": "V - vi - IV - I",
   "I Want It That Way": "vi - IV - I - V",
   "Volare (Nel blu, dipinto di blu)": "I - vi - ii7 - V7",
-  "Sweater Weather": "VI - i - iv - III",
+  "Sweater Weather": "VI - iv - i - III",
   "Somebody's Me": "I - IV - ii - V",
   "River Flows in You": "vi - IVsus2 - I - V",
   "Summer Nights": "I - IV - V - ii7",
@@ -4923,7 +4924,7 @@ const DEGREE_FIXES = {
   "Symphony No. 5 (Theme)": "i - iv - V7 - i",
   "Rondo alla Turca": "i - V - III - VII",
   "Für Elise": "i - V - i - III - VII - i - V",
-  "Anak": "i - iv - VII - III - VI - iv - V - i",
+  "Anak": "i - VI - VII",
   "I Wanna Be Yours": "i - iv - v - i",
 };
 // Verified 2026-10-07 against the original recordings (song-verified.js):
@@ -4944,6 +4945,39 @@ SONGS.forEach((song) => {
   SONG_STRUCTURES[song.title] = v.structure;
   if (v.status === "uncertain") APPROX_STRUCTURES.add(song.title);
   else APPROX_STRUCTURES.delete(song.title);
+});
+
+// The section map of a song from its bar-by-bar chart (song-detail-data.js),
+// so the web pages, lesson cards and "main part" can never disagree with what
+// "Whole song" plays. (Dec 2026: the two lists used to be kept by hand, and
+// about 150 songs had drifted apart.) Same shape as SONG_STRUCTURES: see
+// song-map.js. A silent bar (N.C.) is held under the chord before it.
+function structureFromChart(sections) {
+  return sections.map(([section, text]) => {
+    const bars = text.split("|").map((bar) => bar.trim().split(/\s+/).map((tok) => {
+      const k = tok.lastIndexOf(":");
+      return { chord: tok.slice(0, k), beats: Number(tok.slice(k + 1)) };
+    }));
+    const barBeats = bars[0].reduce((n, x) => n + x.beats, 0);
+    const steps = bars.flat();
+    const real = steps.filter((x) => x.chord !== "N.C.");
+    if (!real.length) return null;
+    let held = real[0].chord;
+    steps.forEach((x) => { if (x.chord === "N.C.") x.chord = held; else held = x.chord; });
+    // The longest step every chord length is a multiple of (in 24ths of a beat).
+    const gcd = (a, b) => (b ? gcd(b, a % b) : a);
+    const unit = steps.reduce((g, x) => gcd(g, Math.round(x.beats * 24)), Math.round(barBeats * 24));
+    const list = steps.flatMap((x) => new Array(Math.round((x.beats * 24) / unit)).fill(x.chord));
+    // One pass of a repeating pattern is enough: song-map.js loops it.
+    let pass = list.length;
+    for (let n = 1; n <= list.length / 2; n++) if (list.length % n === 0 && list.every((c, i) => c === list[i % n])) { pass = n; break; }
+    return { section, chords: list.slice(0, pass), per: unit / 24 / barBeats, bars: bars.length };
+  }).filter(Boolean);
+}
+
+SONGS.forEach((song) => {
+  const raw = SONG_DETAIL[`${song.title}|${song.artist}`];
+  if (raw) SONG_STRUCTURES[song.title] = structureFromChart(raw.s.map((x) => [x.n, x.b]));
 });
 
 export { APPROX_STRUCTURES, SONGS, ONE_FIVE_SIX_FOUR_SONGS, SONG_STRUCTURES, getDifficulty, WORLD_LANGUAGES };
