@@ -21,7 +21,10 @@ Asked: "some chords are wrong in jaxx and hayden, audit it all", check the other
 
 **Data files:** `js/song-detail-data.js` was corrected by hand. Don't regenerate it from the research files or these fixes are lost.
 
-**App Store:** version 1.1, build 56. The 1.1 page in App Store Connect is filled in (release automatically after approval) and the build is archived, but **not uploaded or submitted yet**: Xcode needs the owner to sign in again (Settings, then Accounts).
+**App Store:** version 1.1, build 56, **submitted 2027-01-01, waiting for review**. It goes live by itself once Apple approves it.
+
+**Upload test, 2027-01-01:** 12 new 30-second clips with known chords (6 piano, 6 guitar; strummed and picked; 6 keys), made with the Mac's sampled instruments and run through the files inside the app build. Right chord for 95% (piano 95.5%, guitar 95.0%) of the time. On song previews with singing and drums it was 78% against our charts, so a full mix is still a best guess.
+
 **Offline cache:** `hayden-keys-v48`.
 
 ## 2026-12-26: Last library warnings fixed (build tool only; website and app unchanged)
