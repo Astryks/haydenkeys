@@ -27,7 +27,11 @@ Asked: "some chords are wrong in jaxx and hayden, audit it all", check the other
 
 **Upload test, 2027-01-01:** 12 new 30-second clips with known chords (6 piano, 6 guitar; strummed and picked; 6 keys), made with the Mac's sampled instruments and run through the files inside the app build. Right chord for 95% (piano 95.5%, guitar 95.0%) of the time. On song previews with singing and drums it was 78% against our charts, so a full mix is still a best guess.
 
-**Offline cache:** `hayden-keys-v48`.
+**Full text check, 2027-01-01 (website live, build 57 uploaded, PR #15):** every lesson, song and help page read and checked against the charts. Fixed the inversions lesson, wrong counts and song facts (Last Christmas, November Rain, Hotel California, Let It Be, Save Your Tears, Lesson 4 song list), the now/next banner on loops that repeat a chord, the doubled sharp in the key signature picture, world songs that didn't open from an upload match, flat spelling on the chord chart page, and privacy / camera wording. All 3,675 lesson screens and 252 songs open with no errors.
+
+**Waiting on the owner:** build 57 is uploaded but not submitted. Build 56 is still the one in review; swapping means withdrawing it and joining the queue again.
+
+**Offline cache:** `hayden-keys-v49`.
 
 ## 2026-12-26: Last library warnings fixed (build tool only; website and app unchanged)
 
