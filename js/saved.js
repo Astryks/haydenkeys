@@ -26,7 +26,7 @@ function initSavedTab(root, { onOpenSong } = {}) {
           <h3>Songs (${entries.length})</h3>
           ${entries.length ? "" : `<div class="hk-empty-state">
                  <div class="hk-empty-mascot">${pandaSvg("sleep")}</div>
-                 <p class="hk-empty">Nothing saved yet. Start a song from the Discover tab.</p>
+                 <p class="hk-empty">Nothing saved yet. Start a song from the Practice tab.</p>
                </div>`}
           <div class="hk-saved-list" id="hk-saved-list"></div>
         </section>
