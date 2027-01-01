@@ -17,14 +17,14 @@
   <header class="hk-header">
     <img src="assets/mascot-square.png" alt="Hayden Keys mascot: a hand-drawn panda playing an upright piano" class="hk-logo" />
     <h1>Hayden Keys</h1>
-    <p class="hk-tagline">Learn any song in the piano for free!</p>
+    <p class="hk-tagline">Learn any song on the piano for free!</p>
   </header>
 
   <main>
     <section class="hk-panel">
       <div class="hk-how">
         <h2>Privacy Policy</h2>
-        <p class="hk-how-sub">Last updated 2026-12-25. Written in plain language, to match exactly what the app does.</p>
+        <p class="hk-how-sub">Last updated 2027-01-01. Written in plain language, to match exactly what the app does.</p>
 
         <section class="hk-how-section">
           <h3>The short version</h3>
@@ -46,9 +46,9 @@
 
         <section class="hk-how-section">
           <h3>Camera access</h3>
-          <p>The Practice tab's <strong>Camera Overlay</strong> can use your camera to show which key to press next, drawn over
-             a live view of your keyboard. The video is used live on your device only, and is <strong>never recorded, saved,
-             uploaded or sent anywhere</strong>. You can say no to camera access and still use the rest of the app.</p>
+          <p>Hayden Keys only uses your camera if you choose to record a video to upload as a song. The video is worked out
+             <strong>on your device and never sent anywhere</strong>. You can say no to camera access and still use the rest
+             of the app.</p>
         </section>
 
         <section class="hk-how-section">
@@ -56,7 +56,7 @@
           <p>Hayden Keys asks for microphone access in a few places, all on your device:</p>
           <ul>
             <li><strong>Keyboard calibration</strong> ("Get Started"): listens briefly to check which key you played.</li>
-            <li><strong>Ear Check practice mode</strong>: checks you played the right note while practicing a song.</li>
+            <li><strong>"Wait for me" practice</strong>: checks you played the right notes before moving on.</li>
             <li><strong>"Tune this note" buttons</strong> in lessons: a tuner needle shows if your piano's note matches the
                one on screen.</li>
           </ul>
@@ -74,23 +74,22 @@
         <section class="hk-how-section">
           <h3>Uploading your own recording</h3>
           <p>If you upload an audio or video file, Hayden Keys works out its notes <strong>entirely on your device</strong>,
-             using Spotify's open-source <code>basic-pitch</code> model built into the app (see the
+             using open-source models built into the app, Spotify's <code>basic-pitch</code> and Google Magenta's
+             <code>Onsets and Frames</code> (see the
              <a href="https://github.com/Astryks/haydenkeys/blob/main/THIRD_PARTY_NOTICES.md" target="_blank" rel="noopener">third-party notices</a>).
              The file is never uploaded to a server. Your song is saved in My songs, on your device only.</p>
         </section>
 
         <section class="hk-how-section">
           <h3>Third-party network requests</h3>
-          <p>The Discover tab looks up album covers using Apple's free, public <strong>iTunes Search API</strong>. It sends
-             only the song title and artist, nothing about you, and the pictures load from Apple's servers. These
-             results are only kept while the app is open.</p>
+          <p>Album covers load from Apple's servers (see "Song cover art" below).</p>
           <p>The piano sound comes from public-domain Steinway recordings <strong>built into the app</strong>, so playing notes
              never contacts another server.</p>
         </section>
 
         <section class="hk-how-section">
           <h3>"Which song is this?" (iPhone and iPad app)</h3>
-          <p>When you upload a song in the iPhone/iPad app, it may try to name it with Apple's <strong>ShazamKit</strong>.
+          <p>When you upload a song in the iPhone/iPad app and tap <strong>Guess the song</strong>, the app uses Apple's <strong>ShazamKit</strong>.
              It turns about 12 seconds of the recording into an audio <strong>fingerprint</strong> on your device and sends
              only that to Apple, never the recording. We don't receive or store it, and Apple's privacy policy applies to
              that lookup. The website doesn't do this.</p>
@@ -105,8 +104,8 @@
 
         <section class="hk-how-section">
           <h3>Song cover art</h3>
-          <p>When you open a song in Practice, the app asks Apple's public <strong>iTunes Search</strong> service for its cover
-             art, sending only the title and artist. The picture is saved on your device so it's only asked for once.
+          <p>Song covers in Practice load from Apple's servers. If a song's cover isn't already known, opening it asks Apple's
+             public <strong>iTunes Search</strong> service, sending only the title and artist, and the cover's link is saved on your device.
              Tapping it opens the song in Apple Music. Apple's privacy policy applies to that lookup.</p>
         </section>
 

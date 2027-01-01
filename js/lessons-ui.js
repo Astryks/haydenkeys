@@ -98,7 +98,7 @@ function renderStaffSvg(melody, upToIndex, { keySignatureSharps = [] } = {}) {
       let ledger = "";
       for (let ly = 115; ly <= y + 0.1; ly += 15) ledger += `<line x1="${x - 8}" y1="${ly}" x2="${x + 8}" y2="${ly}" class="hk-staff-line" />`;
       for (let ly = 25; ly >= y - 0.1; ly -= 15) ledger += `<line x1="${x - 8}" y1="${ly}" x2="${x + 8}" y2="${ly}" class="hk-staff-line" />`;
-      const accidental = isSharpMidi(midi)
+      const accidental = isSharpMidi(midi) && !(keySignatureSharps || []).some((k) => k % 12 === midi % 12 || (k + 1) % 12 === midi % 12)
         ? `<text x="${x - 13}" y="${y + 4}" class="hk-staff-accidental">#</text>`
         : "";
       return `${ledger}${accidental}<ellipse cx="${x}" cy="${y}" rx="6" ry="4.5" class="hk-staff-note ${dim}" />`;
@@ -679,7 +679,7 @@ const MICRO_CARDS = {
       <p>You know the shape! Press · skip · press · skip · press. Only <b>D</b> and <b>A</b> use one black key each.</p>`,
     say: "Play the loop: <b>D → A → C → G</b> 🎹", want: { seq: [LG_D, LG_A, LG_C, LG_G] }, demoSeq: [[LG_D, "D"], [LG_A, "A"], [LG_C, "C"], [LG_G, "G"]], tip: "🎹 Play along with the real song on your piano!", done: "That's Linger! 🎉💜", video: "linger", song: "Linger", shareSong: "Linger" },
   "d2-tears": { chat: `<h3 data-q="A song in the key of C? 🎶">Yes! "Save Your Tears" by The Weeknd 🕶️</h3>
-      <p>A 2020 hit with an 80s sound. The verse and chorus loop <b>4 chords</b> in the key of <b>C</b>: <b>C → Am → Em → G</b>.</p>
+      <p>A 2020 hit with an 80s sound. Most of it loops <b>4 chords</b> in the key of <b>C</b>: <b>C → Am → Em → G</b>. (The chorus leads in with Dm → Am → F → G.)</p>
       <p>All <b>white keys</b>! Chords <b>1 · 6 · 3 · 5</b>: happy, sad, sad, happy.</p>`,
     say: "Play the loop: <b>C → Am → Em → G</b> 🕶️", want: { seq: [C, AM, EM, G] }, demoSeq: [[C, "C"], [AM, "Am"], [EM, "Em"], [G, "G"]], tip: "🎹 It's quick (about 118 beats a minute): one chord every 4 beats.", done: "That's Save Your Tears! 🎉🕶️", video: "song-save-your-tears", song: "Save Your Tears", shareSong: "Save Your Tears" },
   "d2-mary": { labels: "letters", clip: "teach-mary", along: { label: "Play the tune (falling blocks)", build: () => tuneTimeline(MARY_TUNE, { beatSec: 0.55 }) }, chat: `<h3 data-q="And the second thing? 🎶">Playing a song's tune, one key at a time 👂</h3>
@@ -693,7 +693,7 @@ const MICRO_CARDS = {
     say: "Play the first line, one key at a time 🐑<br><b>E D C D E E E</b>", want: { seq: [[64], [62], [60], [62], [64], [64], [64]].map((n) => [...n]) }, demoSeq: [[[64], "E"], [[62], "D"], [[60], "C"], [[62], "D"], [[64], "E"], [[64], "E"], [[64], "E"]], tip: "🎹 Now the whole tune with the falling blocks, then try a song you love!", done: "You played a tune by ear! 🐑🎶" },
   "d3-interstellar": { chat: `<h3 data-q="Can I play some movie music? 🎬">Yes! Hans Zimmer's Interstellar 🚀</h3>
       <p>The theme from the film <b>Interstellar</b> (2014) by <b>Hans Zimmer</b> is in <b>A minor</b>: dreamy and a little sad.</p>
-      <p>The whole theme is one loop of <b>4 chords</b>: <b>Fmaj7 → Em → Am → Em7</b>, again and again 🔁. A high <b>E</b> keeps ticking on top ⏱️, like the ticking clock in the film, because <b>E is in all four chords</b>.</p>
+      <p>The whole theme is one loop of <b>4 chords</b>: <b>Fmaj7 → Em → Am → Em7</b>, again and again 🔁. (A <b>7</b> means one extra note on top of the 3-key chord.) A high <b>E</b> keeps ticking on top ⏱️, like the ticking clock in the film, because <b>E is in all four chords</b>.</p>
       <h3 data-q="What do my two hands do?">Left hand low, right hand keeps the E 🙌</h3>
       <p>👈 <b>Left hand</b>, low down, one note per chord: <b>F2 → G2 → A2 → G2</b> (up, up, back down).</p>
       <p>🖐️ <b>Right hand</b>, near middle C: the top note is <b>always E4</b> (just right of middle C). Underneath it: <b>A3 C4</b> for Fmaj7, <b>G3 B3</b> for Em, <b>A3 C4</b> for Am, <b>G3 B3 D4</b> for Em7.</p>
@@ -701,12 +701,12 @@ const MICRO_CARDS = {
     say: "Both hands! 🚀<br>👈 Left, low: <b>F2 → G2 → A2 → G2</b><br>🖐️ Right: keep <b>E4</b> on top", want: { seq: [IS_F, IS_EMG, IS_AM, IS_EM7G] }, demoSeq: [[IS_F, "Fmaj7"], [IS_EMG, "Em"], [IS_AM, "Am"], [IS_EM7G, "Em7"]], range: [41, 76], along: "interstellar", tip: "🎹 On your real piano, tap the top <b>E</b> softly again and again, like a clock ⏱️", done: "Hello, space! 🚀✨" },
   "q-l2-fun": { say: "Fun quiz! 🧠<br>How do you turn <b>C major</b> 😀 into <b>C minor</b> 🥲?", want: { choice: "Move the middle key one key left" }, options: ["Move every key one key right", "Move the middle key one key left", "Add a black key on top"], noKeys: true, done: "Yes! Just your middle finger moves 👈🥲" },
   "d2-letitbe": { chat: `<h3 data-q="One last song for Lesson 2? 🎶">Yes! "Let It Be" by The Beatles 🎹</h3>
-      <p>A 1970 piano classic in the key of <b>C</b>. Its main loop uses <b>4 new chords</b>, different from your first 4: <b>C → G → Am → F</b>.</p>
+      <p>A 1970 piano classic in the key of <b>C</b>. Its main loop uses the <b>4 chords</b> you just learned in the key of C: <b>C → G → Am → F</b>.</p>
       <p>All <b>white keys</b>! It's the same 1 · 5 · 6 · 4 pattern as Lesson 1, just in the key of C.</p>`,
     say: "Play the loop: <b>C → G → Am → F</b> 🎹", want: { seq: [KC_C, KC_G, KC_AM, KC_F].map((c) => [...c]) }, demoSeq: [[KC_C, "C"], [KC_G, "G"], [KC_AM, "Am"], [KC_F, "F"]], tip: "🎹 Now play along with the real song!", done: "You played Let It Be! 🎹✨", video: "song-let-it-be", song: "Let It Be", shareSong: "Let It Be" },
   "d2-beanie": { twoHand: true, chat: `<h3 data-q="A song with 7th chords? 🙌">Yes! "Beanie" by Chezile 🧢</h3>
       <p>A slow, swaying hit that went viral in 2023. It's in the key of <b>F</b> (the recording is tuned a tiny bit low, so it sits between E and F).</p>
-      <p>Count it <b>1-2-3, 4-5-6</b>, like a slow rock-a-bye. The <b>verses</b> loop <b>Gm7 → C7 → Fmaj7 → Dm7</b>, and the <b>chorus</b> starts on Dm7: <b>Dm7 → Gm7 → C7 → Fmaj7</b>.</p>
+      <p>Count it <b>1-2-3, 4-5-6</b>, like a slow rock-a-bye. The whole song loops <b>Gm7 → C7 → Fmaj7 → Dm7</b>.</p>
       <h3 data-q="7th chords? Aren't those hard? 😬">Here's the trick: your two hands build them 🙌</h3>
       <p><span class="hk-hand-l">L</span> <b>Left hand</b> plays each chord's <b>letter</b>, down low: <b>G → C → F → D</b>.</p>
       <p><span class="hk-hand-r">R</span> <b>Right hand</b> plays a simple <b>press · skip · press · skip · press</b> shape on top. Together they make each fancy 7th chord!</p>`,
@@ -746,7 +746,7 @@ const MICRO_CARDS = {
     say: "Play the chords: <b>F♯m → D → A → E</b> ⚔️<br>Then find the tune by ear with the video 👂", want: { seq: [GL_FSM, GL_D, GL_A, GL_E] }, demoSeq: [[GL_FSM, "F♯m"], [GL_D, "D"], [GL_A, "A"], [GL_E, "E"]], done: "You're a movie pianist! 🎬⚔️" },
   "d3-mind": { chat: `<h3 data-q="Another real song? 🎶">Yes! "Where Is My Mind?" by the Pixies 🌀</h3>
       <p>A 1988 rock song that became famous on the piano: the French pianist <b>Maxence Cyrin</b> turned it into a slow, dreamy piano piece.</p>
-      <p>The whole song loops <b>4 chords</b> in the key of <b>E</b>: <b>E → C#m → G# → A</b>.</p>
+      <p>Almost the whole song loops <b>4 chords</b> in the key of <b>E</b>: <b>E → C#m → G# → A</b>.</p>
       <h3 data-q="That's a lot of black keys! 😬">A few, but it's the same shape every time 🙌</h3>
       <p>Each chord is still <b>press · skip · press · skip · press</b>. <b>E</b> and <b>A</b> each have one black key; <b>C#m</b> and <b>G#</b> have two. Watch the glowing keys and take it slowly.</p>`,
     say: "Play the loop: <b>E → C#m → G# → A</b> 🌀", want: { seq: [WM_E, WM_CSM, WM_GS, WM_A] }, demoSeq: [[WM_E, "E"], [WM_CSM, "C#m"], [WM_GS, "G#"], [WM_A, "A"]], tip: "🎹 Play it slowly and softly, like Maxence Cyrin's piano version!", done: "That's Where Is My Mind? 🎉🌀", video: "where-is-my-mind", song: "Where Is My Mind?", shareSong: "Where Is My Mind?" },
@@ -786,7 +786,7 @@ const MICRO_CARDS = {
       <p>That's <i>Sweet Home Alabama</i> by Lynyrd Skynyrd: <b>D · C · G</b>.</p>`,
     say: "Rock it! Play <b>D → C → G</b>, strong 💪", want: { seq: [D, C, G] }, demoSeq: [[D, "D"], [C, "C"], [G, "G"]], done: "That's rock! 🎸" },
   "d4-hotel": { twoHand: true, chat: `<h3 data-q="Can I play a rock classic? 🎸">Yes! "Hotel California" by the Eagles 🌵</h3>
-      <p>A 1976 rock classic in <b>B minor</b>. The whole song, verses, chorus and the famous ending solo, sits on one loop of <b>8 chords</b>:</p>
+      <p>A 1976 rock classic in <b>B minor</b>. The intro, verses and famous ending solo all sit on one loop of <b>8 chords</b> (the chorus changes the order):</p>
       <p><b>Bm → F♯7 → A → E → G → D → Em → F♯7</b></p>
       <h3 data-q="And the guitar solo? 🎸">The solo uses the same 8 chords 🔁</h3>
       <p>At the end, two guitars trade the lead and then play together over this <b>same loop</b>. Learn the loop, play the video, and you're playing under one of rock's greatest solos. (We teach the chords, not the guitar notes.)</p>`,
@@ -809,7 +809,7 @@ const MICRO_CARDS = {
       <p>2️⃣ Then your right hand <b>makes up its own solo</b> with 5 notes that always fit (the last card).</p>
       <p><small>The guitar solos themselves are the guitarists' own music, so we teach the chords and the notes to improvise with. For the exact notes, buy the licensed sheet music of the song.</small></p>`,
     say: "Ready to be the band? 🎸", want: { tap: true }, ok: "Let's rock! 🎸", noKeys: true, done: "Let's rock! 🎸" },
-  "d4-solo-nrain": { twoHand: true, chat: `<h3 data-q="November Rain's big solo? 🌧️">Slash's final solo, over 6 chords 🎸</h3>
+  "d4-solo-nrain": { twoHand: true, chat: `<h3 data-q="November Rain's big solo? 🌧️">Slash's final solo, over 7 chords 🎸</h3>
       <p>At the end of <b>November Rain</b> (Guns N' Roses, 1991) the song turns dark, into <b>B minor</b>, and Slash plays the famous last solo over this loop:</p>
       <p><b>Bm → F♯ → E → D → G → A → B</b>, two chords per bar, then a big <b>B</b> for two bars.</p>`,
     say: "The final solo loop, two hands 🌧️<br><span class=\"hk-hand-l\">L</span> Left hand, low: <b>B F♯ E D G A B</b><br><span class=\"hk-hand-r\">R</span> Right hand: the chords", want: { seq: [NR_BM, NR_FS, NR_E, NR_D, NR_G, NR_A, NR_B5] }, demoSeq: [[NR_BM, "Bm"], [NR_FS, "F♯"], [NR_E, "E"], [NR_D, "D"], [NR_G, "G"], [NR_A, "A"], [NR_B5, "B5"]], range: [36, 76], tip: "🎹 Play it big and slow, about 78 beats a minute.", done: "You're the band under Slash! 🎸🌧️", video: "solo-november-rain" },
@@ -855,7 +855,7 @@ const MICRO_CARDS = {
       <p><b>Trip-hop</b> came from <b>Bristol</b>, England, in the 1990s: slow hip-hop beats with moody, jazzy chords. <b>Portishead's "Glory Box"</b> (1994) is a classic.</p>
       <h3 data-q="Is it hard? 😬">Here's the trick: your right hand never moves 🙌</h3>
       <p>🖐️ <b>Right hand</b>: hold <b>D♯ · F♯ · A♯</b> (three black keys: a D♯ minor chord) the whole time.</p>
-      <p>👈 <b>Left hand</b> walks down, one key at a time: <b>D♯ → C♯ → C → B</b>.</p>
+      <p>👈 <b>Left hand</b> walks down: <b>D♯ → C♯ → C → B</b>.</p>
       <p>Each new bass note turns the same right hand into a new chord: <b>D♯m → D♯m/C♯ → B♯ø7 → Bmaj7</b>. That's the whole song!</p>`,
     say: "Right hand stays on <b>D♯ F♯ A♯</b> 🖐️<br>👈 Left hand walks down: <b>D♯ → C♯ → C → B</b>", want: { seq: [GB_1, GB_2, GB_3, GB_4] }, demoSeq: [[GB_1, "D♯m"], [GB_2, "/C♯"], [GB_3, "B♯ø7"], [GB_4, "Bmaj7"]], range: [45, 76], tip: "🎧 Play it slowly and softly, with a lazy beat.", done: "That's trip-hop! 🎧✨", video: "song-glory-box", song: "Glory Box", shareSong: "Glory Box" },
   "d4-jazz": { clip: "teach-jazz-improv", range: [41, 76], along: { label: "Jam: the chords loop for you", build: () => leftHandLoop([[JZ_DM7, "Dm7"], [JZ_G7, "G7"], [JZ_CMAJ7, "Cmaj7"], [JZ_CMAJ7, "Cmaj7"]], { barSec: 2.4, beats: 2, rounds: 4 }) }, chat: `<h3 data-q="What makes jazz sound like jazz? 🎷">Rich chords, and making it up as you go 🎷</h3>
@@ -1575,7 +1575,8 @@ function initLessonsTab(root) {
       nowEl.innerHTML = `<span class="hk-now-label">Now</span><b>${seqLabels[i]}</b>${seqLabels[i + 1] ? `<span class="hk-now-next">next: ${seqLabels[i + 1]}</span>` : ""}`;
     };
     const lightStep = (notes) => {
-      const i = card.want.seq ? card.want.seq.indexOf(notes) : -1;
+      // A loop can use the same chord twice, so trust the current step first.
+      const i = !card.want.seq ? -1 : card.want.seq[step] === notes ? step : card.want.seq.indexOf(notes);
       showNow(i);
       const name = i >= 0 && seqLabels ? seqLabels[i] : undefined;
       return card.twoHand ? kb.highlightHands({ left: [notes[0]], right: notes.slice(1), leftLabel: name }) : kb.highlightChord(notes);
@@ -1861,7 +1862,7 @@ function initLessonsTab(root) {
       unsub();
       say.innerHTML = card.say;
       if (card.tip && !skipped) reply(card.tip);
-      reply(`<div class="hk-micro-done">${skipped ? "No problem! Find this song in Practice anytime 🎶" : card.done}</div>`, "hk-micro-yay");
+      reply(`<div class="hk-micro-done">${!skipped ? card.done : card.song ? "No problem! Find this song in Practice anytime 🎶" : "No problem! You can come back to this anytime 👍"}</div>`, "hk-micro-yay");
       const ids = MICRO_LESSONS.map((l) => l.id);
       const nextId = ids[ids.indexOf(id) + 1];
       const dayEnd = DAY_ENDS[id];
@@ -2048,7 +2049,7 @@ function initLessonsTab(root) {
           <h3>Last Christmas by Wham!</h3>
           <p>This song uses a different 4-chord pattern: <strong>${song.chords.join(" - ")}</strong>.</p>
           <p>It's in a different <strong>key</strong> too: its home is <strong>D</strong>, not G. D is 1, Bm is 6, Em is 2 and A is 5, so the pattern is <strong>1-6-2-5</strong>.</p>
-          <p>Two chords use black keys: Bm has F#, and A has C# (the black key just right of C). Let's press them one at a time.</p>`);
+          <p>Three chords use black keys: D and Bm both have F#, and A has C# (the black key just right of C). Let's press them one at a time.</p>`);
         controls.innerHTML = `<button class="hk-btn hk-btn-primary hk-btn-lesson-next" id="hk-next">Start</button>`;
         controls.querySelector("#hk-next").addEventListener("click", () => { step = "play"; idx = 0; renderStep(); });
         addPlayAlongButton(controls, kb, song.chords);
@@ -2113,7 +2114,7 @@ function initLessonsTab(root) {
       </div>`;
     wireVideos(content);
     controls.innerHTML = `
-      <button class="hk-btn" data-along="main">${icon("play", 20)} Main part (4 chords)</button>
+      <button class="hk-btn" data-along="main">${icon("play", 20)} Main part (${new Set(song.chords).size} chords)</button>
       ${structure || detail ? `<button class="hk-btn" data-along="whole">${icon("song", 20)} Whole song</button>` : ""}
       <button class="hk-btn hk-btn-primary hk-btn-lesson-next" id="hk-song-next">${nextLabel}</button>`;
     controls.querySelectorAll("[data-along]").forEach((btn) => {
@@ -2509,7 +2510,7 @@ function initLessonsTab(root) {
     keyboardWrap.innerHTML = "";
     content.innerHTML = mascotSay(`
       <h3>Nocturne Op. 9 No. 2 by Frédéric Chopin (1832)</h3>
-      <p>One of Chopin's most famous pieces, in ${entry ? entry.key : "Eb major"}. A flowing tune sings over a rolling left hand. The main tune comes back four times, fancier each time.</p>
+      <p>One of Chopin's most famous pieces, in ${entry ? entry.key : "Eb major"}. A flowing tune sings over a rolling left hand. You hear the main tune four times, fancier each time.</p>
       <p class="hk-honest-note">We don't teach the notes for this one yet. Find a recording and have a listen!</p>`, "assets/mascot-poses/mozart-scores.png");
     controls.innerHTML = `<button class="hk-btn hk-btn-primary hk-btn-lesson-next" id="hk-done">Next lesson →</button>`;
     controls.querySelector("#hk-done").addEventListener("click", () => {
@@ -2584,7 +2585,7 @@ function initLessonsTab(root) {
     // Item 56: matches computer-keys.js's piano-shaped two-hand layout.
     const KEYBOARD_HINT = `<p class="hk-keyboard-hint">No piano? Tap the keys above, or use
       <strong>T Y U I O P [ ] \\</strong> on a laptop (white keys, Middle C up to D). The black keys are on the
-      number row. The MIDI tab has the full chart.</p>`;
+      number row.</p>`;
 
     // Finding your starting key itself now has its own earlier lesson
     // ("Get Started" — see runGetStarted below); this lesson opens with
@@ -2837,9 +2838,8 @@ function initLessonsTab(root) {
         });
       } else if (step === "social") {
         content.innerHTML = mascotSay(`
-          <h3>Coming soon: play with a friend</h3>
-          <p>You know 4 chords! Next: why some chords sound happy (major) and some sad (minor). Then you'll
-             play full songs while a friend sings. That's the most fun part!</p>`);
+          <h3>Next: happy and sad chords</h3>
+          <p>You know 4 chords! Next: why some chords sound happy (major) and some sad (minor).</p>`);
         controls.innerHTML = `<button class="hk-btn hk-btn-primary hk-btn-lesson-next" id="hk-next">Continue</button>`;
         controls.querySelector("#hk-next").addEventListener("click", () => goForward({ step: "levelup" }));
       } else {
@@ -3057,7 +3057,7 @@ function initLessonsTab(root) {
         markLessonComplete("lesson-4");
         kb.clearHighlights();
         kb.onKeyPress(() => {});
-        const variant = SONGS.filter((s) => s.fourChordOrderFamily === "C" || s.fourChordOrderFamily === "D");
+        const variant = SONGS.filter((s) => /^I - vi - (IV - V|V - IV)/.test(s.degreeSequence || ""));
         content.innerHTML = mascotSay(`
           <h3>Same 4 chords, new songs</h3>
           <p><strong>${variant.length}</strong> songs in the library use this order (I-vi-IV-V) or the close I-vi-V-IV${variant.length ? `, like ${variant.slice(0, 4).map((s) => `<i>${s.title}</i>`).join(", ")}` : ""}.</p>`);
@@ -3591,7 +3591,7 @@ function initLessonsTab(root) {
         kb.clearHighlights();
         content.innerHTML = mascotSay(`
           <h3>Lesson complete.</h3>
-          <p>An inversion is the same chord with a different note on the bottom. It's the lazy-hand trick from Lesson 3: pick the shape of the next chord that's closest to where your hand already is.</p>`);
+          <p>An inversion is the same chord with a different note on the bottom. Here's the trick: pick the shape of the next chord that's closest to where your hand already is.</p>`);
         controls.innerHTML = `<button class="hk-btn hk-btn-primary hk-btn-lesson-next" id="hk-done">Next lesson →</button>`;
         controls.querySelector("#hk-done").addEventListener("click", startNextLesson);
       }
@@ -4352,7 +4352,7 @@ function initLessonsTab(root) {
     function catalogHtml() {
       return `<ul class="hk-repertoire-list">${ADVANCED_REPERTOIRE.map((p) => `
         <li><strong>${p.title}</strong> - ${p.composer}${p.year ? ` (${p.year})` : ""}, ${p.key}.
-          ${p.built ? '<span class="hk-badge hk-badge-match">excerpt built</span>' : '<span class="hk-badge">catalog only</span>'}
+          ${p.built ? '<span class="hk-badge hk-badge-match">play it here</span>' : '<span class="hk-badge">for later</span>'}
           <br/><span class="hk-honest-note">${p.difficulty}</span></li>`).join("")}</ul>`;
     }
 
@@ -4360,7 +4360,7 @@ function initLessonsTab(root) {
       if (step === 0) {
         content.innerHTML = `
           <h3>Pieces to learn next</h3>
-          <p>These classical pieces are all free to play (the composers died long ago). You can try the start of Beethoven's "Für Elise" now. The rest are ideas for later.</p>
+          <p>These classical pieces are all free to play (the composers died long ago). You can try the start of Beethoven's "Für Elise" now. Bach's Prelude and Canon in D have their own lessons. The rest are ideas for later.</p>
           ${catalogHtml()}`;
         controls.innerHTML = `<button class="hk-btn hk-btn-primary hk-btn-lesson-next" id="hk-next">Play Für Elise's opening</button>`;
         controls.querySelector("#hk-next").addEventListener("click", () => { step = 1; renderStep(); });
@@ -4820,7 +4820,7 @@ function initLessonsTab(root) {
           <p>The blocks keep falling. Press each note within a quarter of a second of it landing, or it's a miss.
              You'll get a score, and see if you play early or late.</p>
           <p>The <strong>key hints are off</strong>. Only the falling blocks and the sheet music show what's next.</p>
-          <p class="hk-honest-note">Learn a piece in wait mode first. Start at 50% speed and get 90% or more
+          <p class="hk-honest-note">Learn a piece in wait mode first. Start on <strong>Slow</strong> and get 90% or more
              before speeding up.</p>`, "assets/mascot-poses/metronome.png");
       },
       (el, kb) => {
@@ -4829,7 +4829,7 @@ function initLessonsTab(root) {
       },
       (el, kb) => {
         el.innerHTML = mascotSay(`<h3>Bach's Prelude, bars 1-4, in time</h3>
-          <p>Keep the notes steady and try 50% first. Even is better than fast.</p>`) + `<div data-panel></div>`;
+          <p>Keep the notes steady and try <strong>Slow</strong> first. Even is better than fast.</p>`) + `<div data-panel></div>`;
         return mountPracticePanel(el.querySelector("[data-panel]"), kb, BACH_PRELUDE_SHEET, { modes: ["timed", "wait"], hands: true, staff: true, hints: false });
       },
     ], mascotSay(`<h3>Lesson complete.</h3><p>Playing in time from the music, with no hints. That's real performance practice!</p>`,
@@ -4989,7 +4989,7 @@ function initLessonsTab(root) {
                 the other hand (faded blocks), so you still hear the whole piece.</li>
             <li><strong>Loop the hard bars.</strong> Don't restart from the top. Pick the 1-2 bars that
                 trip you up and repeat just those.</li>
-            <li><strong>Slow down.</strong> Use 50-75% speed, then build back up.</li>
+            <li><strong>Slow down.</strong> Use <strong>Slow</strong> or <strong>0.75×</strong>, then build back up.</li>
             <li><strong>Then hands together</strong>, still looping and slow at first.</li>
           </ol>`, "assets/mascot-poses/metronome.png");
       },

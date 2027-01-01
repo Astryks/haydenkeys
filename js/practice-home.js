@@ -242,6 +242,9 @@ function initPracticeHome(root) {
 
   function openByTitle(title) {
     list = songList();
+    // World songs aren't in the "Next song" list, but can still be opened by name.
+    const song = SONGS.find((s) => s.title === title);
+    if (song && !list.includes(song)) list.push(song);
     const i = list.findIndex((s) => s.title === title);
     if (i >= 0) openSong(i);
   }

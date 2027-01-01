@@ -62,12 +62,12 @@ const LESSON6_DEGREES = [
 ];
 const MINOR_KEY_MINOR_DEGREES = ["1", "4", "5"]; // i, iv, v are minor in a natural minor key
 
-// Lesson 7 — inversions: the same C major triad in root position, 1st,
+// Lesson 7 — inversions: the same C major triad in root position
 // and 2nd inversion, to demonstrate smoother voice leading from G.
 const LESSON7_CHORDS = [
   { label: "G (root position)", notes: [67, 71, 74] },
   { label: "C (root position): biggest jump", notes: [60, 64, 67] },
-  { label: "C (1st inversion): smoother from G", notes: [64, 67, 72] },
+  { label: "C (2nd inversion): smoother from G", notes: [67, 72, 76] },
 ];
 
 // Lesson 8 — seventh chords: the flavor behind several library songs'
@@ -163,7 +163,7 @@ const MICRO_LESSONS = [
   { id: "d2-mary", title: "Play a tune by ear: Mary Had a Little Lamb", subtitle: "One key at a time", description: "Listen, then find a song's tune one key at a time. Start with Mary Had a Little Lamb." },
   { id: "d3-interstellar", title: "Interstellar", subtitle: "Hans Zimmer · both hands", description: "Fmaj7, Em, Am, Em7: left hand F G A G low, right hand keeps a ticking E on top." },
   { id: "q-l2-fun", title: "Fun quiz!", subtitle: "Quick check", description: "How do you turn a major chord into a minor chord?" },
-  { id: "d2-letitbe", title: "Song: Let It Be", subtitle: "The Beatles · C G Am F", description: "One last easy song with 4 new chords: C, G, Am and F." },
+  { id: "d2-letitbe", title: "Song: Let It Be", subtitle: "The Beatles · C G Am F", description: "One last easy song with 4 chords in the key of C: C, G, Am and F." },
   // Lesson 3: train your ears: happy or sad, then the genres
   { id: "d3-ear-1", title: "Train your ears", subtitle: "Lesson 3 · happy or sad?", description: "Listen: major or minor?" },
   { id: "d3-ear-2", title: "One more", subtitle: "Happy or sad?", description: "One more: major or minor?" },
@@ -183,7 +183,7 @@ const MICRO_LESSONS = [
   { id: "d3-more-genres", title: "The other main genres", subtitle: "Rock, R&B, reggae and more", description: "A quick tour of the other big styles of music." },
   { id: "d4-rock", title: "Rock", subtitle: "D · C · G", description: "Big, strong chords, like Sweet Home Alabama." },
   { id: "d3-mind", title: "Song: Where Is My Mind?", subtitle: "Pixies · piano version · E C#m G# A", description: "Play the 4-chord loop of Where Is My Mind? on the piano." },
-  { id: "d4-hotel", title: "Song: Hotel California", subtitle: "Eagles · the 8-chord loop and the solo", description: "Bm F#7 A E G D Em F#7 with two hands: the whole song and its famous solo." },
+  { id: "d4-hotel", title: "Song: Hotel California", subtitle: "Eagles · the 8-chord loop and the solo", description: "Bm F#7 A E G D Em F#7 with two hands: the main loop and its famous solo." },
   { id: "d4-stairway", title: "Song: Stairway to Heaven", subtitle: "Led Zeppelin · the intro", description: "Right hand holds A C E while the left hand walks down A G# G F# F." },
   { id: "d4-stairway-solo", title: "Stairway to Heaven: the solo", subtitle: "Am · G · F", description: "The 3-chord loop under Jimmy Page's solo, with two hands." },
   { id: "d4-solos-fun", title: "Just for fun: guitar solos on piano", subtitle: "Be the band, then solo", description: "Famous guitar solos sit on short chord loops. Play the loop, then make up your own solo." },
@@ -331,7 +331,7 @@ const THEORY_LESSONS = [
   { id: "lesson-31", title: "Canon in D", subtitle: "Pachelbel's famous chords", description: "Pachelbel's famous 8 chords: a famous older cousin of the 4-chord pattern. It starts with the same 1-5-6." },
   { id: "lesson-32", title: "Canon's bass line", subtitle: "Left-hand practice", description: "Play the famous bass line on its own." },
   { id: "lesson-33", title: "Canon's chords", subtitle: "Right-hand practice", description: "Add the right-hand chords over the bass line." },
-  { id: "lesson-34", title: "Canon, richer", subtitle: "Adding 7th chords", description: "Try a 7th-chord version of the Canon chords." },
+  { id: "lesson-34", title: "Canon, richer", subtitle: "Adding 7th chords", description: "Swap one Canon chord for a 7th chord and hear the difference." },
   { id: "lesson-35", title: "Full performance", subtitle: "Both hands", description: "Play all of the Canon in D chords with both hands." },
   { id: "lesson-36", title: "Bonus: Jazz comping & improv", subtitle: "Left hand comps, right hand improvises", description: "Left hand plays a 2-5-1 with 7th chords. Right hand makes up a tune with the pentatonic scale. No wrong answers, just explore!" },
   { id: "lesson-37", title: "Bonus: Advanced repertoire", subtitle: "Für Elise and more", description: "Play the opening of Für Elise, then see a list of Chopin, Debussy and Satie pieces for later." },
