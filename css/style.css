@@ -1,0 +1,1695 @@
+/* Pastel blue/pink theme — palette anchored to assets/logo.svg's own
+   gradient (#a7d8f0 light blue -> #f4b8d0 pink, on a #fdf6fa -> #eef7fb
+   near-white background), not picked independently. Blue and pink are
+   deepened slightly from the logo's literal values specifically where
+   they're used as button/text-on-light colors, so contrast against the
+   light background stays real (WCAG-checked by eye against the ~4.5:1
+   bar for body text) rather than just inverting the old dark palette.
+   The piano keyboard, staff, and falling-note highway keep a dark
+   "stage" background on purpose — those need strong white/black key
+   contrast regardless of the page theme, the same way a dark stage
+   floor under real piano keys doesn't clash with a bright room. */
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; touch-action: manipulation; }
+:root {
+  --hk-bg: #fdf6fa;
+  --hk-bg-2: #eef7fb;
+  --hk-panel: #ffffff;
+  --hk-border: #dce8f0;
+  --hk-accent: #4a9bc9;       /* deepened from logo's #a7d8f0 for contrast as a button/text color */
+  --hk-accent-soft: #a7d8f0;  /* the logo's literal light blue, for soft fills/backgrounds */
+  --hk-accent-2: #d9678f;     /* deepened from logo's #f4b8d0 for contrast */
+  --hk-accent-2-soft: #f4b8d0; /* the logo's literal pink, for soft fills/backgrounds */
+  --hk-text: #2a2a3a;
+  --hk-text-dim: #6b6478;
+  --hk-danger: #c6476d;
+  --hk-warn: #c98a2e;
+  --hk-stage-bg: #201d2b;     /* dark backdrop reserved for keyboard/staff/highway only */
+  --hk-purple: #8a63d2;       /* deliberate "completed" accent for the lesson timeline (item 22) —
+                                  distinct from the blue/pink base theme on purpose, not a reversion of it */
+  --hk-purple-soft: #ece4fb;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: linear-gradient(135deg, var(--hk-bg), var(--hk-bg-2));
+  background-attachment: fixed;
+  color: var(--hk-text);
+  min-height: 100vh;
+  /* Item 56: with viewport-fit=cover the page fills the whole screen in
+     the iOS app; keep content clear of the notch / Dynamic Island and
+     home indicator, which sit on the left/right edges in landscape. */
+  padding-left: env(safe-area-inset-left, 0px);
+  padding-right: env(safe-area-inset-right, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+/* Item 56: web-only bits (e.g. the Support link) hidden inside the
+   native iOS app — app.js adds .hk-native on <html> under Capacitor. */
+.hk-native .hk-web-only { display: none !important; }
+
+.hk-header {
+  padding: 24px 20px 8px;
+  text-align: center;
+}
+.hk-logo {
+  width: 64px; height: 64px; display: block; margin: 0 auto 8px; border-radius: 14px;
+  /* mascot-square.png's subject sits left-of-center in its frame, not
+     literally edge-to-edge — object-position nudges the visible crop
+     toward the panda/piano instead of showing equal empty margin on
+     both sides at this small display size. */
+  object-fit: cover; object-position: 28% 32%;
+}
+.hk-header h1 {
+  margin: 0;
+  font-size: 2rem;
+  background: linear-gradient(90deg, var(--hk-accent), var(--hk-accent-2));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.hk-tagline { color: var(--hk-text-dim); margin: 4px 0 0; }
+
+.hk-tabs {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  padding: 16px 0;
+  flex-wrap: wrap;
+}
+.hk-tab {
+  background: var(--hk-panel);
+  color: var(--hk-text-dim);
+  border: 1px solid transparent;
+  padding: 10px 20px;
+  border-radius: 999px;
+  cursor: pointer;
+  font-size: 0.95rem;
+}
+.hk-tab-active {
+  color: var(--hk-text);
+  border-color: var(--hk-accent);
+  background: rgba(74, 155, 201, 0.15);
+}
+
+main { max-width: 960px; margin: 0 auto; padding: 0 16px 60px; }
+.hk-panel { min-height: 300px; }
+.hk-hidden { display: none !important; }
+
+.hk-footer {
+  text-align: center;
+  color: var(--hk-text-dim);
+  font-size: 0.8rem;
+  padding: 20px;
+}
+.hk-footer a { color: var(--hk-accent-2); }
+.hk-footer-link {
+  background: none; border: none; padding: 0; font: inherit; cursor: pointer;
+  color: var(--hk-accent-2); text-decoration: underline;
+}
+/* Item 43: visually marked as "not live yet" (dashed underline) while
+   data-stripe-link-pending is set -- not a silently broken link. */
+.hk-support-link[data-stripe-link-pending="true"] { text-decoration: underline dashed; }
+
+/* Buttons */
+.hk-btn {
+  background: var(--hk-panel);
+  color: var(--hk-text);
+  border: 1px solid var(--hk-border);
+  padding: 10px 16px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 0.9rem;
+  margin: 4px 4px 4px 0;
+}
+.hk-btn:hover { border-color: var(--hk-accent); }
+.hk-btn-primary { background: var(--hk-accent); border-color: var(--hk-accent); }
+/* Lesson-progression buttons (Next/Start/Continue/Try it, etc.) use the
+   same deliberate purple as the roadmap's "completed" accent (item 22's
+   --hk-purple), so advancing through a lesson and seeing it marked done
+   on the roadmap feel like the same consistent "progress" color —
+   scoped to the lesson flow specifically (js/lessons-ui.js), not a
+   site-wide change to every .hk-btn-primary (Practice/calibration/
+   camera-overlay buttons elsewhere intentionally keep the blue accent). */
+.hk-btn-lesson-next {
+  background: var(--hk-purple); border-color: var(--hk-purple);
+  /* Real contrast bug Sid caught via screenshot: dark text on this
+     purple background was hard to read. White text throughout. */
+  color: #ffffff;
+}
+.hk-btn-lesson-next:hover { border-color: var(--hk-purple); color: #ffffff; }
+/* Item 42: Back sits to Next's left in the same bottom-right controls
+   row (controls is flex + justify-content:flex-end, so inserting Back
+   as the first child places it left-of-Next, not on the opposite side
+   of the screen) — deliberately lower-emphasis than the purple/white
+   Next button, not competing with it. */
+.hk-btn-lesson-back {
+  background: transparent; border-color: var(--hk-border); color: var(--hk-text-dim);
+}
+.hk-btn-lesson-back:hover { border-color: var(--hk-purple); color: var(--hk-purple); }
+.hk-btn-small { padding: 6px 10px; font-size: 0.8rem; }
+.hk-btn-danger { border-color: var(--hk-danger); color: var(--hk-danger); }
+
+/* Discover */
+.hk-discover-controls { display: flex; gap: 8px; margin: 16px 0; flex-wrap: wrap; }
+.hk-discover-controls input, .hk-discover-controls select {
+  background: var(--hk-panel); color: var(--hk-text); border: 1px solid var(--hk-border);
+  padding: 10px; border-radius: 8px; font-size: 0.9rem;
+}
+.hk-discover-controls input { flex: 1; min-width: 200px; }
+.hk-upload-banner {
+  background: var(--hk-panel); border-radius: 10px; padding: 16px; margin: 10px 0;
+}
+.hk-upload-banner h3 { margin: 0 0 10px; color: var(--hk-accent-2); }
+.hk-upload-banner input[type="file"] { margin-bottom: 8px; }
+/* Prominent, always-first banner at the top of Discover (item 25) */
+.hk-upload-banner-top {
+  background: linear-gradient(135deg, var(--hk-accent-soft), var(--hk-accent-2-soft));
+  border: none; margin: 0 0 16px; padding: 20px;
+}
+.hk-upload-banner-top h2 { margin: 0 0 8px; color: var(--hk-text); }
+.hk-upload-banner-top input[type="file"] {
+  background: var(--hk-panel); border-radius: 8px; padding: 8px; display: block; width: 100%;
+}
+.hk-scope-note {
+  background: rgba(232, 184, 75, 0.1); border: 1px solid var(--hk-warn);
+  padding: 12px; border-radius: 8px; font-size: 0.85rem; color: var(--hk-text-dim);
+}
+/* Item 44: uploaded-song playback — falling-notes highway + speed
+   picker, reusing .hk-highway-wrap/.hk-speed-btn's existing styling. */
+.hk-upload-player { margin-top: 10px; }
+.hk-upload-player .hk-speed-picker { margin-top: 8px; }
+/* Item 56: seek bar, "now playing" readout, per-key note names. */
+.hk-upload-mode-label { margin-left: 8px; }
+.hk-upload-seek { display: flex; align-items: center; gap: 8px; margin: 0 0 6px; }
+.hk-upload-seek-range { flex: 1; min-width: 0; accent-color: var(--hk-accent); height: 28px; }
+.hk-upload-clock { font-variant-numeric: tabular-nums; font-size: 0.8rem; color: var(--hk-text-dim); min-width: 36px; text-align: center; }
+.hk-upload-now { margin: 0 0 6px; font-size: 0.9rem; font-weight: 600; color: var(--hk-text); min-height: 1.3em; }
+.hk-key-notename {
+  position: absolute; bottom: 6px; left: 50%; transform: translateX(-50%);
+  font-size: 0.62rem; font-weight: bold; color: #1a2a33; pointer-events: none; white-space: nowrap;
+}
+.hk-key-black .hk-key-notename { color: #fff; bottom: 4px; font-size: 0.55rem; }
+.hk-song-grid {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 12px; margin-top: 16px;
+}
+.hk-song-card {
+  background: var(--hk-panel); border-radius: 10px; padding: 14px;
+  border: 1px solid var(--hk-border);
+  display: flex; gap: 12px;
+}
+.hk-song-art-slot { flex: 0 0 64px; width: 64px; height: 64px; border-radius: 8px; overflow: hidden; }
+.hk-song-art-fallback {
+  display: flex; align-items: center; justify-content: center; font-size: 1.6rem;
+  background: var(--hk-accent-soft);
+}
+.hk-song-art { width: 100%; height: 100%; object-fit: cover; display: block; }
+.hk-song-card-body { flex: 1 1 auto; min-width: 0; }
+.hk-song-chords-glance { font-family: monospace; font-size: 0.85rem; color: var(--hk-accent); margin: 0 0 4px; }
+.hk-song-card-top { display: flex; justify-content: space-between; align-items: start; gap: 8px; }
+.hk-song-card h3 { margin: 0 0 4px; font-size: 1.05rem; }
+.hk-song-artist, .hk-song-key { margin: 2px 0; color: var(--hk-text-dim); font-size: 0.85rem; }
+.hk-song-chords { font-family: monospace; margin: 8px 0 4px; }
+.hk-song-degrees { color: var(--hk-text-dim); font-size: 0.8rem; }
+.hk-song-notes { font-size: 0.78rem; color: var(--hk-text-dim); }
+
+.hk-badge {
+  display: inline-block; font-size: 0.7rem; padding: 3px 8px; border-radius: 999px;
+  background: var(--hk-border); color: var(--hk-text);
+}
+.hk-badge-confirmed { background: rgba(46, 160, 110, 0.15); color: #2e8f5e; }
+.hk-badge-unverified { background: rgba(201, 138, 46, 0.15); color: var(--hk-warn); cursor: help; }
+.hk-badge-match { background: rgba(74, 155, 201, 0.18); color: var(--hk-accent); margin-left: 6px; }
+.hk-badge-advanced { background: rgba(198, 71, 109, 0.15); color: var(--hk-danger); margin-right: 4px; }
+.hk-song-card-advanced { border-color: var(--hk-danger); }
+
+/* Difficulty tiers */
+.hk-badge-beginner { background: rgba(46, 160, 110, 0.15); color: #2e8f5e; }
+.hk-badge-intermediate { background: rgba(74, 155, 201, 0.18); color: var(--hk-accent); }
+.hk-badge-advanced-tier { background: rgba(217, 103, 143, 0.18); color: var(--hk-accent-2); }
+.hk-tier-progress { font-size: 0.78rem; color: var(--hk-text-dim); margin: 8px 0 0; }
+.hk-tier-status { }
+.hk-tier-unlocked { color: #2e8f5e; }
+.hk-song-card-locked {
+  opacity: 0.75; display: flex; flex-direction: column; justify-content: center;
+  min-height: 120px; background: var(--hk-border);
+}
+
+/* Item 44: the "+ Upload any song" tile at the end of the grid */
+.hk-song-card-upload {
+  align-items: center; justify-content: center; cursor: pointer;
+  border-style: dashed; min-height: 120px; color: var(--hk-text-dim);
+  transition: border-color 0.15s, color 0.15s;
+}
+.hk-song-card-upload:hover { border-color: var(--hk-purple); color: var(--hk-purple); }
+.hk-song-card-upload-inner { text-align: center; width: 100%; }
+.hk-song-card-upload-plus { font-size: 2rem; line-height: 1; font-weight: bold; }
+.hk-song-card-upload-inner p { margin: 4px 0 0; font-size: 0.9rem; }
+.hk-lock-message { font-size: 0.82rem; color: var(--hk-text-dim); margin-top: 8px; }
+
+/* Keyboard */
+.hk-keyboard-wrap { margin: 16px 0; }
+.hk-keyboard {
+  position: relative; height: 160px; background: var(--hk-stage-bg); border-radius: 8px;
+  user-select: none; touch-action: none;
+}
+.hk-key { position: absolute; top: 0; box-sizing: border-box; cursor: pointer; }
+.hk-key-white {
+  height: 100%; background: #f5f3fa; border: 1px solid var(--hk-border); border-radius: 0 0 6px 6px;
+  z-index: 1;
+}
+.hk-key-black {
+  height: 60%; background: #141018; border: 1px solid #000; border-radius: 0 0 4px 4px;
+  z-index: 2;
+}
+.hk-key-pressed.hk-key-white { background: #cfe3f0; }
+.hk-key-pressed.hk-key-black { background: #2e5a74; }
+/* General single-note/chord highlight (item 30): pastel pink, not blue —
+   blue is reserved for the deliberate two-hand right-hand color-coding
+   system just below (.hk-key-hand-right), so a single highlighted note/
+   chord that isn't hand-specific (Middle C here, "the 1/G" in Lesson 1,
+   etc.) shouldn't visually read as "that's the right hand" by accident. */
+.hk-key-highlight.hk-key-white { background: var(--hk-accent-2-soft); }
+.hk-key-highlight.hk-key-black { background: var(--hk-accent-2); }
+.hk-key-selectable { outline: 3px dashed #8a63d2; outline-offset: -4px; }
+.hk-key-selectable:not(.hk-key-black) { background: #f1ebff; }
+/* Item 56: per-key note letter in a highlighted chord, and the
+   permanent Middle C marker (a purple bar along the key's bottom edge). */
+.hk-key-letter {
+  position: absolute; top: 6px; left: 50%; transform: translateX(-50%);
+  font-size: 0.72rem; font-weight: bold; color: #1a2a33; pointer-events: none;
+}
+.hk-key-black .hk-key-letter { color: #fff; font-size: 0.6rem; }
+.hk-key-middlec { box-shadow: inset 0 -5px 0 var(--hk-purple); }
+.hk-key-badge {
+  position: absolute; bottom: 8px; left: 50%; transform: translateX(-50%);
+  display: flex; flex-direction: column; align-items: center; pointer-events: none;
+}
+.hk-badge-number { font-size: 1.3rem; font-weight: bold; color: #1a2a33; }
+.hk-badge-letter { font-size: 0.7rem; color: #7a2e49; }
+
+/* Per-hand coloring — cohesive with the pastel theme's own two accent
+   hues, not literal Synthesia blue/green: right hand uses the site's
+   light-blue accent, left hand uses the pink accent — the same two
+   colors already anchoring the whole palette, just assigned one per
+   hand so they read as genuinely distinct at a glance. */
+.hk-key-hand-right.hk-key-white { background: var(--hk-accent-soft); }
+.hk-key-hand-right.hk-key-black { background: var(--hk-accent); }
+.hk-key-hand-left.hk-key-white { background: var(--hk-accent-2-soft); }
+.hk-key-hand-left.hk-key-black { background: var(--hk-accent-2); }
+.hk-badge-hand { display: inline-grid; place-items: center; min-width: 20px; height: 20px; padding: 0 3px; border-radius: 6px; font-size: 0.8rem; font-weight: 900; color: #fff; background: #4a9bc9; }
+.hk-key-badge-left .hk-badge-hand { background: #e7849c; }
+.hk-key-badge-left .hk-badge-letter { color: #7a2e49; }
+
+/* Item 50: finger-number badges for the "where do my fingers go" step —
+   a separate small element from .hk-key-badge (which highlightHands()
+   already placed on just the thumb key), so every one of the 5 keys
+   per hand gets its own number without fighting over the same badge. */
+.hk-finger-badge {
+  position: absolute; top: 6px; left: 50%; transform: translateX(-50%);
+  width: 20px; height: 20px; border-radius: 50%; background: #1a2a33; color: #fff;
+  font-size: 0.75rem; font-weight: bold; display: flex; align-items: center; justify-content: center;
+  pointer-events: none;
+}
+
+/* MIDI tab: computer-keyboard-playable virtual piano (item 28) */
+.hk-midi { padding: 16px 0 40px; }
+.hk-midi-instructions { margin: 10px 0 16px; font-size: 0.9rem; }
+.hk-hand-left-label { color: var(--hk-accent-2); font-weight: bold; }
+.hk-hand-right-label { color: var(--hk-accent); font-weight: bold; }
+.hk-midi-keylabel {
+  position: absolute; top: 6px; left: 50%; transform: translateX(-50%);
+  font-size: 0.7rem; font-weight: bold; color: var(--hk-text-dim); pointer-events: none;
+}
+.hk-key-black .hk-midi-keylabel { color: #d8d8e0; }
+/* Item 56: full 88-key MIDI keyboard — scrolls sideways on narrow
+   screens instead of squeezing 52 white keys into a phone width. */
+.hk-midi-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; padding-bottom: 6px; }
+.hk-midi-full { min-width: 1040px; }
+.hk-midi-full .hk-midi-keylabel { font-size: 0.62rem; top: 4px; }
+.hk-midi-full .hk-key-white .hk-midi-keylabel { top: auto; bottom: 16px; color: var(--hk-text); }
+.hk-midi-zone-left.hk-key-white { box-shadow: inset 0 -6px 0 var(--hk-accent-2-soft); }
+.hk-midi-zone-right.hk-key-white { box-shadow: inset 0 -6px 0 var(--hk-accent-soft); }
+.hk-midi-zone-left.hk-key-black { box-shadow: inset 0 -5px 0 var(--hk-accent-2); }
+.hk-midi-zone-right.hk-key-black { box-shadow: inset 0 -5px 0 var(--hk-accent); }
+.hk-midi-middlec {
+  position: absolute; bottom: 3px; left: 50%; transform: translateX(-50%);
+  font-size: 0.5rem; font-weight: bold; color: var(--hk-accent-2); white-space: nowrap; pointer-events: none;
+}
+.hk-midi-zones { display: flex; flex-direction: column; gap: 6px; margin: 0 0 12px; font-size: 0.9rem; }
+.hk-midi-zone { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.hk-midi-octave-keys { color: var(--hk-text-dim); font-size: 0.8rem; }
+.hk-midi kbd {
+  font-family: ui-monospace, Menlo, monospace; font-size: 0.8em; background: var(--hk-panel);
+  border: 1px solid var(--hk-border); border-bottom-width: 2px; border-radius: 4px; padding: 0 4px;
+}
+@media (max-width: 640px) {
+  /* Computer-key labels are meaningless without a physical keyboard —
+     de-emphasize them on touch-sized widths so tapping is the obvious
+     primary interaction instead (same mobile-responsive spirit as the
+     rest of the app, item 12). */
+  .hk-midi-keylabel { opacity: 0.35; font-size: 0.6rem; }
+}
+
+/* Keyboard & chord reference page (item 38) */
+.hk-ref-keylabel {
+  position: absolute; top: 6px; left: 50%; transform: translateX(-50%);
+  font-size: 0.68rem; font-weight: bold; color: var(--hk-text-dim); pointer-events: none;
+}
+.hk-key-black .hk-ref-keylabel { color: #d8d8e0; font-size: 0.52rem; text-align: center; line-height: 1.15; }
+.hk-ref-glossary-list { display: flex; flex-wrap: wrap; gap: 10px; list-style: none; padding: 0; margin: 0; }
+.hk-ref-glossary-list li {
+  background: var(--hk-bg); border: 1px solid var(--hk-border); border-radius: 8px;
+  padding: 8px 12px; font-size: 0.9rem;
+}
+/* The optional "want to know more?" link on chord-teaching screens
+   (item 38) — deliberately understated, never styled like a primary
+   lesson action, so it reads as genuinely secondary/skippable. */
+.hk-ref-link { margin: 4px 0 0; font-size: 0.82rem; }
+.hk-ref-link a { color: var(--hk-text-dim); text-decoration: underline; }
+
+/* Lessons */
+.hk-lesson-map { display: flex; flex-direction: column; gap: 10px; padding: 16px 0; }
+.hk-lessons-title { margin: 0 0 2px; font-size: 1.4rem; color: var(--hk-accent-2); }
+.hk-streak { font-size: 1rem; margin-bottom: 8px; }
+.hk-choose-list { display: flex; flex-direction: column; gap: 8px; margin: 12px 0; }
+.hk-choose-btn { text-align: left; }
+.hk-choose-chords { display: block; font-size: 0.78rem; color: var(--hk-text-dim); font-weight: normal; margin-top: 2px; }
+
+.hk-daily-goal { margin-bottom: 14px; }
+.hk-daily-goal-label { font-size: 0.85rem; color: var(--hk-text-dim); margin-bottom: 4px; }
+.hk-daily-goal-bar { height: 8px; border-radius: 999px; background: var(--hk-border); overflow: hidden; }
+.hk-daily-goal-fill { height: 100%; background: linear-gradient(90deg, var(--hk-accent), var(--hk-accent-2)); transition: width 0.3s; }
+
+.hk-badges-strip { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 16px; }
+.hk-badge-chip {
+  font-size: 0.72rem; padding: 5px 10px; border-radius: 999px; border: 1px solid var(--hk-border);
+  background: var(--hk-panel); color: var(--hk-text-dim); cursor: help;
+}
+.hk-badge-chip-earned { border-color: var(--hk-accent-2); color: var(--hk-text); background: rgba(217, 103, 143, 0.1); }
+.hk-badge-chip-locked { opacity: 0.55; }
+.hk-lesson-node {
+  display: flex; gap: 14px; align-items: center; text-align: left;
+  background: var(--hk-panel); border: 1px solid var(--hk-border); border-radius: 10px;
+  padding: 14px; cursor: pointer; color: var(--hk-text);
+}
+.hk-lesson-node:disabled { opacity: 0.5; cursor: not-allowed; }
+.hk-lesson-node.hk-done { border-color: var(--hk-accent-2); }
+.hk-lesson-node-icon {
+  width: 36px; height: 36px; border-radius: 50%; background: var(--hk-accent);
+  display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-weight: bold;
+}
+.hk-lesson-node-title { font-weight: bold; }
+.hk-lesson-node-subtitle { color: var(--hk-accent-2); font-size: 0.85rem; }
+.hk-lesson-node-desc { color: var(--hk-text-dim); font-size: 0.8rem; margin-top: 2px; }
+
+.hk-lesson-player { padding: 12px 0; }
+.hk-lesson-exit { background: none; border: none; color: var(--hk-text-dim); cursor: pointer; margin-bottom: 8px; }
+.hk-lesson-content { min-height: 120px; }
+.hk-big-degree {
+  font-size: 4rem; font-weight: bold; text-align: center; color: var(--hk-accent);
+  display: flex; flex-direction: column; align-items: center; line-height: 1;
+}
+.hk-big-letter { font-size: 1.2rem; color: var(--hk-text-dim); margin-top: 4px; }
+.hk-step-indicator { color: var(--hk-text-dim); font-size: 0.8rem; }
+.hk-honest-note { font-size: 0.8rem; color: var(--hk-text-dim); font-style: italic; }
+
+/* Item 41: small chord-preview pills for the Lesson 1 opening hook —
+   shows all 4 chords (number + letter) at a glance, before teaching. */
+.hk-chord-preview-row { display: flex; gap: 10px; margin: 10px 0; flex-wrap: wrap; }
+.hk-chord-preview-pill {
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  width: 56px; height: 56px; border-radius: 12px; background: var(--hk-accent);
+  color: #fff; font-weight: bold; font-size: 1.3rem; line-height: 1;
+}
+.hk-chord-preview-letter { font-size: 0.7rem; font-weight: normal; margin-top: 2px; opacity: 0.9; }
+
+/* Item 41: tuner-style "match this note" widget, available (optionally)
+   on new-note/chord-introduction screens. Reuses the real mic pitch
+   detector — this is just its visual presentation. */
+.hk-tuner { margin: 10px 0; }
+.hk-tuner-toggle { font-size: 0.82rem; padding: 6px 12px; }
+.hk-tuner-display { margin-top: 10px; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.hk-tuner-dial {
+  position: relative; width: 140px; height: 70px; overflow: hidden;
+  border: 2px solid var(--hk-border); border-bottom: none; border-radius: 70px 70px 0 0;
+  background: var(--hk-bg);
+}
+.hk-tuner-center-mark {
+  position: absolute; left: 50%; top: 0; width: 2px; height: 10px;
+  background: var(--hk-text-dim); transform: translateX(-50%);
+}
+.hk-tuner-needle {
+  position: absolute; left: 50%; bottom: 0; width: 2px; height: 64px;
+  background: var(--hk-text-dim); transform-origin: bottom center;
+  transform: translateX(-50%) rotate(0deg); transition: transform 0.15s ease-out, background 0.15s ease-out;
+}
+.hk-tuner-needle.hk-tuner-in-tune { background: #3fb363; }
+.hk-tuner-needle.hk-tuner-off { background: var(--hk-accent-2); }
+.hk-tuner-readout { font-size: 0.82rem; color: var(--hk-text-dim); text-align: center; margin: 0; }
+/* Item 58: target note, scale labels, "hearing" readout, and the green
+   matched state (the whole widget lights up, like a guitar tuner). */
+.hk-tuner-display { padding: 10px 14px; border-radius: 12px; border: 2px solid transparent; transition: background 0.2s, border-color 0.2s; }
+.hk-tuner-target { font-size: 1rem; }
+.hk-tuner-scale { display: flex; justify-content: space-between; width: 150px; font-size: 0.62rem; color: var(--hk-text-dim); }
+.hk-tuner-heard { font-size: 0.85rem; font-weight: 600; margin: 0; min-height: 1.2em; }
+.hk-tuner-matched .hk-tuner-display { background: #e3f6e9; border-color: #3fb363; }
+.hk-tuner-matched .hk-tuner-dial { border-color: #3fb363; background: #f2fbf5; }
+.hk-tuner-matched .hk-tuner-readout { color: #217a3d; font-weight: bold; font-size: 0.95rem; }
+
+/* ----- Lesson layout: main content + persistent right-side timeline ---- */
+.hk-lessons-layout { display: flex; gap: 20px; align-items: flex-start; }
+.hk-lesson-main { flex: 1 1 auto; min-width: 0; }
+.hk-lesson-sidebar { flex: 0 0 240px; position: sticky; top: 12px; }
+@media (max-width: 860px) {
+  .hk-lessons-layout { flex-direction: column; }
+  .hk-lesson-sidebar { flex: 1 1 auto; position: static; width: 100%; order: -1; }
+}
+
+.hk-roadmap {
+  background: var(--hk-panel);
+  border: 1px solid var(--hk-border);
+  border-radius: 14px;
+  padding: 14px;
+}
+.hk-roadmap-heading { margin: 0 0 4px; font-size: 1rem; }
+.hk-roadmap-count { margin: 0 0 10px; }
+.hk-roadmap-list { display: flex; flex-direction: column; gap: 6px; max-height: 70vh; overflow-y: auto; }
+.hk-roadmap-node {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  text-align: left;
+  padding: 8px 10px;
+  border-radius: 10px;
+  border: 1px solid var(--hk-border);
+  background: var(--hk-bg);
+  font-size: 0.8rem;
+  cursor: pointer;
+  position: relative;
+}
+.hk-roadmap-node:disabled { opacity: 0.5; cursor: not-allowed; }
+.hk-roadmap-num {
+  flex: 0 0 auto;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.7rem;
+  background: var(--hk-accent-soft);
+  color: var(--hk-text);
+}
+.hk-roadmap-label { flex: 1 1 auto; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* Purple is the deliberate, distinct "completed" accent on this
+   timeline specifically — the rest of the site keeps item 17's
+   blue/pink re-theme untouched. */
+.hk-roadmap-node.hk-roadmap-done {
+  background: var(--hk-purple-soft);
+  border-color: var(--hk-purple);
+}
+.hk-roadmap-node.hk-roadmap-done .hk-roadmap-num {
+  background: var(--hk-purple);
+  color: #fff;
+}
+.hk-roadmap-node.hk-roadmap-current {
+  border-color: var(--hk-accent-2);
+  box-shadow: 0 0 0 2px var(--hk-accent-2-soft);
+}
+.hk-roadmap-here {
+  position: absolute;
+  right: 8px;
+  top: -9px;
+  background: var(--hk-accent-2);
+  color: #fff;
+  font-size: 0.6rem;
+  padding: 2px 6px;
+  border-radius: 999px;
+}
+
+/* ----- Wallaby mascot narrator (items 22/23) ---------------------------- */
+.hk-mascot-row { display: flex; align-items: flex-start; gap: 10px; margin: 10px 0; min-width: 0; }
+.hk-mascot-avatar { width: 48px; height: 48px; flex: 0 0 auto; border-radius: 50%; background: var(--hk-bg-2); }
+.hk-mascot-bubble {
+  background: var(--hk-panel);
+  border: 1px solid var(--hk-border);
+  border-radius: 14px;
+  padding: 10px 14px;
+  flex: 1 1 auto;
+  /* Without this, a flex item's default min-width is "auto," which can
+     let its content refuse to shrink/wrap below its intrinsic width and
+     overflow the card instead — the classic flexbox text-clipping bug.
+     Real bug Sid caught via screenshot (text cut off at the card's right
+     edge on the piano-buying intro card); this is the actual fix. */
+  min-width: 0;
+  overflow-wrap: break-word;
+}
+.hk-mascot-bubble h3 { margin-top: 0; }
+.hk-mascot-bubble p:last-child { margin-bottom: 0; }
+
+/* ----- Level-up celebration (item 21) ------------------------------------ */
+.hk-levelup { text-align: center; }
+.hk-levelup-badge { font-size: 1.3rem; margin: 10px 0; }
+/* "Next"/advance controls move to bottom-right (item 31) — the
+   conventional "move forward" position — instead of the previous
+   left-aligned default. A flex row with flex-end pushes every button in
+   controls to the right as a group; screens with a single Next button
+   (the overwhelming majority) land exactly bottom-right. */
+.hk-lesson-controls { margin-top: 10px; display: flex; justify-content: flex-end; gap: 8px; flex-wrap: wrap; }
+
+.hk-staff { width: 100%; height: 140px; background: var(--hk-stage-bg); border-radius: 8px; }
+.hk-staff-line { stroke: #4a6a8a; stroke-width: 1; }
+.hk-staff-note { fill: var(--hk-accent-2); }
+.hk-staff-note-dim { fill: #46425c; }
+.hk-staff-accidental { fill: var(--hk-accent-2); font-size: 14px; font-weight: bold; }
+.hk-staff-keysig { fill: var(--hk-warn); font-size: 16px; font-weight: bold; }
+
+/* Saved */
+.hk-saved section { margin-bottom: 24px; }
+.hk-empty { color: var(--hk-text-dim); }
+.hk-empty-state { display: flex; align-items: center; gap: 12px; }
+.hk-empty-mascot { width: 56px; height: 56px; object-fit: cover; border-radius: 10px; flex: 0 0 auto; }
+.hk-saved-row {
+  display: flex; justify-content: space-between; align-items: center; gap: 10px;
+  background: var(--hk-panel); border-radius: 8px; padding: 10px 14px; margin-bottom: 8px;
+  flex-wrap: wrap;
+}
+
+/* Practice */
+.hk-practice-header { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+.hk-practice-header select {
+  background: var(--hk-panel); color: var(--hk-text); border: 1px solid var(--hk-border);
+  padding: 10px; border-radius: 8px; flex: 1; min-width: 200px;
+}
+.hk-practice-meta { color: var(--hk-text-dim); font-size: 0.85rem; }
+.hk-timeline {
+  position: relative; height: 50px; background: var(--hk-panel); border-radius: 8px;
+  margin: 10px 0; cursor: pointer; overflow: hidden; touch-action: none;
+}
+.hk-timeline-cursor { cursor: grab; }
+.hk-timeline-chord {
+  position: absolute; top: 0; height: 100%; border-right: 1px solid var(--hk-border);
+  display: flex; align-items: center; justify-content: center; font-size: 0.8rem;
+  color: var(--hk-text-dim);
+}
+.hk-timeline-cursor {
+  position: absolute; top: 0; width: 2px; height: 100%; background: var(--hk-accent-2);
+  pointer-events: none;
+}
+.hk-practice-controls { margin: 10px 0; }
+.hk-calibration-panel { background: var(--hk-panel); border-radius: 10px; padding: 16px; margin-top: 10px; }
+.hk-cal-status { color: var(--hk-accent-2); font-size: 0.85rem; min-height: 1.2em; }
+.hk-upload-section {
+  margin-top: 24px; padding: 16px; background: var(--hk-panel); border-radius: 10px;
+  font-size: 0.85rem; color: var(--hk-text-dim);
+}
+.hk-upload-section input { margin-top: 8px; }
+
+/* Item 48: "Play what you hear" ear-training practice mode */
+.hk-playbyear-section {
+  margin-top: 16px; padding: 16px; background: var(--hk-panel); border-radius: 10px;
+  font-size: 0.85rem; color: var(--hk-text-dim);
+}
+.hk-playbyear-section h3 { color: var(--hk-text); margin: 0 0 8px; font-size: 1rem; }
+.hk-playbyear-section select { display: block; width: 100%; margin: 8px 0; padding: 8px; border-radius: 6px; }
+.hk-playbyear-controls { display: flex; gap: 8px; margin: 8px 0; flex-wrap: wrap; }
+#hk-playbyear-answer { margin-top: 8px; }
+
+/* Practice modes */
+.hk-mode-picker { display: flex; gap: 8px; margin: 10px 0; flex-wrap: wrap; }
+.hk-mode-btn {
+  background: var(--hk-panel); color: var(--hk-text-dim); border: 1px solid var(--hk-border);
+  padding: 8px 14px; border-radius: 999px; cursor: pointer; font-size: 0.85rem;
+}
+.hk-mode-active { color: var(--hk-text); border-color: var(--hk-accent-2); background: rgba(217, 103, 143, 0.15); }
+.hk-mode-desc { color: var(--hk-text-dim); font-size: 0.82rem; margin: 0 0 10px; }
+
+.hk-sections { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; }
+.hk-section-pill {
+  font-size: 0.75rem; padding: 4px 10px; border-radius: 999px; background: var(--hk-border);
+  color: var(--hk-text-dim); border: 1px solid transparent;
+}
+.hk-section-active { border-color: var(--hk-accent-2); color: var(--hk-accent-2); }
+
+.hk-ear-correct { color: var(--hk-accent-2) !important; font-weight: bold; }
+
+/* Item 47: chord-recognition ear-training quiz */
+.hk-quiz-options { display: flex; gap: 10px; flex-wrap: wrap; margin: 12px 0; }
+.hk-quiz-option { padding: 14px 20px; font-size: 1.1rem; font-weight: bold; min-width: 70px; }
+.hk-quiz-correct { background: rgba(46, 160, 110, 0.18) !important; border-color: #2e8f5e !important; color: #2e8f5e !important; }
+.hk-quiz-wrong { background: rgba(198, 71, 109, 0.15) !important; border-color: var(--hk-danger) !important; color: var(--hk-danger) !important; }
+.hk-quiz-feedback { font-weight: bold; margin-top: 6px; }
+.hk-quiz-feedback-correct { color: #2e8f5e; }
+.hk-quiz-feedback-wrong { color: var(--hk-danger); }
+
+/* Item 53: fun pedal bonus lesson */
+.hk-pedal-buttons { display: flex; gap: 10px; flex-wrap: wrap; margin: 10px 0; }
+
+/* Camera overlay */
+.hk-camera-panel { margin-top: 10px; }
+.hk-camera-note { font-size: 0.82rem; color: var(--hk-text-dim); }
+.hk-camera-stage { position: relative; max-width: 480px; }
+.hk-camera-stage video {
+  width: 100%; border-radius: 10px; background: #000; display: block;
+}
+.hk-camera-stage canvas {
+  position: absolute; top: 0; left: 0; width: 100%; height: 100%; touch-action: none;
+}
+
+/* Falling-note highway */
+.hk-highway-slot { margin: 10px 0 0; }
+.hk-highway-wrap { position: relative; width: 100%; height: 160px; background: var(--hk-stage-bg); border-radius: 8px 8px 0 0; overflow: hidden; }
+.hk-highway-canvas { display: block; width: 100%; height: 100%; }
+
+.hk-repertoire-list { list-style: none; padding: 0; }
+.hk-repertoire-list li { background: var(--hk-panel); border-radius: 8px; padding: 10px 14px; margin-bottom: 8px; }
+
+/* ===================================================================
+   Mobile responsiveness — real breakpoints, verified by resizing a
+   real browser viewport to phone widths, not just added and assumed.
+   Two tiers: tablet-ish (<=640px) and phone (<=420px). The on-screen
+   keyboard is the hard case — real piano keys need a minimum physical
+   width to stay tappable, so on narrow screens it becomes horizontally
+   scrollable at a fixed minimum width instead of being squished to
+   illegibly thin slivers.
+   =================================================================== */
+@media (max-width: 640px) {
+  main { padding: 0 10px 40px; }
+  .hk-header { padding: 16px 12px 8px; }
+  .hk-header h1 { font-size: 1.5rem; }
+  .hk-tagline { font-size: 0.85rem; }
+
+  .hk-tabs { gap: 6px; padding: 10px 8px; overflow-x: auto; flex-wrap: nowrap; justify-content: flex-start; -webkit-overflow-scrolling: touch; }
+  .hk-tab { padding: 10px 14px; font-size: 0.85rem; flex: 0 0 auto; min-height: 44px; }
+
+  .hk-song-grid { grid-template-columns: 1fr; }
+  .hk-discover-controls { flex-direction: column; }
+  .hk-discover-controls input, .hk-discover-controls select { width: 100%; }
+
+  .hk-practice-header { flex-direction: column; align-items: stretch; }
+  .hk-practice-header select, .hk-practice-header .hk-btn { width: 100%; }
+
+  .hk-mode-picker { flex-wrap: wrap; }
+  .hk-mode-btn { flex: 1 1 auto; min-height: 44px; text-align: center; }
+
+  .hk-practice-controls .hk-btn { min-height: 44px; padding: 10px 18px; }
+
+  .hk-lesson-node { padding: 12px; gap: 10px; }
+  .hk-lesson-node-icon { width: 32px; height: 32px; font-size: 0.9rem; }
+  .hk-lesson-node-title { font-size: 0.95rem; }
+
+  .hk-big-degree { font-size: 3rem; }
+
+  /* The keyboard's keys are positioned with percentage left/width
+     (relative to the keyboard element's own box), so the whole keyboard
+     naturally scales down to fit any viewport width without ever
+     overflowing it — the real fix needed here is just giving it a
+     shorter, phone-appropriate height so keys aren't absurdly tall and
+     thin, and confirming (verified by real viewport resizing) that it
+     never forces horizontal page scroll. The falling-note highway uses
+     the identical percentage layout for the same reason, so it scales
+     in lockstep with the keyboard beneath it. */
+  .hk-highway-wrap, .hk-keyboard { height: 130px; }
+}
+
+/* Any orientation. In portrait on a phone the keyboard fits the width
+   (narrower keys); a small dismissible tip suggests turning sideways
+   for bigger keys — it never blocks the app. */
+.hk-rotate-tip { display: none; }
+@media (orientation: portrait) and (max-width: 700px) {
+  .hk-rotate-tip { display: block; position: fixed; left: 12px; right: 12px; top: calc(8px + env(safe-area-inset-top, 0px)); z-index: 50; animation: hk-tip-out 0.6s ease-in 9s forwards; box-shadow: 0 4px 16px rgba(0,0,0,0.15); padding: 6px 10px; border: 1px solid var(--hk-border); border-radius: 10px; background: var(--hk-panel); color: var(--hk-text-dim); font-size: 0.82rem; text-align: left; cursor: pointer; }
+  .hk-rotate-tip span { float: right; }
+  .hk-keyboard { height: 140px; }
+}
+
+/* Item 55 polish: real landscape phones (~375-430px tall) have very
+   little vertical room, so the full-size header/logo/tagline alone
+   was pushing the falling-notes highway and keyboard below the fold
+   before any music content was even visible — the single biggest
+   "not polished" issue at real landscape phone dimensions. Compact
+   the header and give the highway a touch more height (there's width
+   to spare in landscape, unlike portrait) so the most visually
+   important part of the app is immediately visible, not scrolled
+   past. */
+@media (orientation: landscape) and (max-height: 500px) {
+  .hk-header { padding: 6px 12px 4px; }
+  .hk-logo { width: 32px; height: 32px; margin-bottom: 2px; }
+  .hk-header h1 { font-size: 1.1rem; }
+  .hk-tagline { display: none; }
+  .hk-tabs { padding: 6px 8px; }
+  .hk-tab { padding: 6px 12px; min-height: 36px; }
+  .hk-highway-wrap, .hk-keyboard { height: 150px; }
+  .hk-badge-number { font-size: 1.1rem; }
+  .hk-badge-letter { font-size: 0.72rem; }
+}
+
+@media (max-width: 420px) {
+  .hk-header h1 { font-size: 1.3rem; }
+  .hk-big-degree { font-size: 2.5rem; }
+  .hk-btn { padding: 10px 14px; font-size: 0.85rem; }
+  .hk-highway-wrap, .hk-keyboard { height: 105px; }
+  .hk-key-badge { bottom: 4px; }
+  .hk-badge-number { font-size: 1rem; }
+  .hk-song-card { padding: 12px; }
+}
+
+/* How It Works */
+.hk-how { padding: 16px 0 40px; }
+.hk-how-sub { color: var(--hk-text-dim); margin-top: -8px; }
+.hk-how-section { background: var(--hk-panel); border-radius: 10px; padding: 18px; margin-bottom: 16px; }
+.hk-how-section h3 { margin-top: 0; color: var(--hk-accent-2); }
+.hk-about-hero { width: 100%; max-width: 480px; display: block; margin: 12px auto 20px; border-radius: 14px; }
+.hk-wave-demo { margin-top: 12px; }
+.hk-wave-demo canvas { width: 100%; max-width: 600px; height: 120px; background: var(--hk-stage-bg); border-radius: 8px; display: block; }
+.hk-wave-controls { margin-top: 8px; display: flex; align-items: center; gap: 10px; color: var(--hk-text-dim); font-size: 0.85rem; }
+.hk-wave-controls input[type="range"] { flex: 1; }
+.hk-overtone-diagram { margin-top: 12px; }
+.hk-overtone-svg { width: 100%; max-width: 560px; height: auto; display: block; background: var(--hk-stage-bg); border-radius: 8px; }
+.hk-overtone-label { fill: var(--hk-text-dim); font-size: 11px; }
+
+/* Playback speed control */
+.hk-speed-picker { display: flex; align-items: center; gap: 6px; margin: 4px 0 10px; flex-wrap: wrap; }
+.hk-speed-mascot { width: 32px; height: 32px; object-fit: cover; border-radius: 8px; margin-right: 2px; }
+.hk-speed-label { color: var(--hk-text-dim); font-size: 0.82rem; margin-right: 2px; }
+.hk-speed-btn {
+  background: var(--hk-panel); color: var(--hk-text-dim); border: 1px solid var(--hk-border);
+  padding: 6px 12px; border-radius: 999px; cursor: pointer; font-size: 0.8rem; min-height: 32px;
+}
+.hk-speed-active { color: var(--hk-text); border-color: var(--hk-accent); background: rgba(124, 92, 255, 0.15); }
+/* Item 45: drum-beat toggle, same visible/easy-to-find placement next
+   to Speed, off by default like every other optional add-on. */
+.hk-drums-toggle { margin-left: 4px; }
+.hk-drums-toggle.hk-drums-on { color: var(--hk-text); border-color: var(--hk-accent-2); background: rgba(217, 103, 143, 0.15); }
+
+/* Item 57: the short falling-blocks strip above every lesson keyboard. */
+.hk-lesson-highway.hk-highway-wrap { height: 90px; margin-top: 8px; }
+@media (max-height: 500px) and (orientation: landscape) {
+  .hk-lesson-highway.hk-highway-wrap { height: 60px; }
+}
+/* Item 57: form diagram (Beethoven lesson). */
+.hk-form-row { display: flex; gap: 6px; margin: 8px 0 12px; flex-wrap: wrap; }
+.hk-form-box { width: 44px; height: 44px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 1.1rem; color: #1a2a33; }
+.hk-form-a { background: var(--hk-accent-soft); }
+.hk-form-b { background: var(--hk-accent-2-soft); }
+.hk-form-c { background: var(--hk-purple-soft); }
+.hk-size-table { border-collapse: collapse; margin: 6px 0 10px; font-size: 0.85rem; }
+.hk-size-table th, .hk-size-table td { border: 1px solid var(--hk-border); padding: 4px 10px; text-align: left; }
+.hk-size-table th { background: var(--hk-bg-2); }
+
+/* Item 59: live feedback on a key press (wait mode / review). */
+.hk-key-right { box-shadow: inset 0 0 0 3px #3fb363 !important; }
+.hk-key-wrong { box-shadow: inset 0 0 0 3px var(--hk-danger) !important; animation: hk-shake 0.25s; }
+@keyframes hk-shake { 25% { transform: translateX(-2px); } 75% { transform: translateX(2px); } }
+/* Grand staff */
+.hk-staff-scroll { overflow-x: auto; background: #fff; border-radius: 10px; border: 1px solid var(--hk-border); margin: 8px 0; }
+.hk-grand-staff { display: block; max-width: none; }
+.hk-st-line { stroke: #2a2a3a; stroke-width: 1; }
+.hk-st-bar { stroke: #2a2a3a; stroke-width: 1.2; }
+.hk-st-final { stroke-width: 3; }
+.hk-st-clef { fill: #2a2a3a; font-family: "Bravura", "Apple Symbols", "Segoe UI Symbol", "Noto Music", serif; }
+.hk-st-treble { font-size: 46px; }
+.hk-st-bass { font-size: 32px; }
+.hk-st-time { font: bold 19px Georgia, serif; fill: #2a2a3a; }
+.hk-st-acc { font: 15px "Apple Symbols", "Segoe UI Symbol", serif; fill: #2a2a3a; }
+.hk-st-barnum { font-size: 9px; fill: var(--hk-text-dim); }
+.hk-st-head { fill: #2a2a3a; stroke: #2a2a3a; stroke-width: 1.2; }
+.hk-st-head.hk-st-hollow { fill: #fff; }
+.hk-st-stem, .hk-st-flag { stroke: #2a2a3a; stroke-width: 1.6; fill: none; }
+.hk-st-dot { fill: #2a2a3a; }
+.hk-st-now { fill: var(--hk-accent); stroke: var(--hk-accent); }
+.hk-st-head.hk-st-hollow.hk-st-now { fill: var(--hk-accent-soft); }
+.hk-st-done { fill: #9aa3ad; stroke: #9aa3ad; }
+.hk-st-head.hk-st-hollow.hk-st-done { fill: #fff; }
+.hk-st-dim { opacity: 0.35; }
+/* Practice-player controls */
+.hk-pp-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 6px 0; }
+.hk-pp-score { font-weight: 600; margin: 6px 0; }
+.hk-input-status { font-size: 0.8rem; color: var(--hk-text-dim); }
+.hk-st-label { font-size: 10px; font-weight: bold; fill: var(--hk-accent-2); text-anchor: middle; }
+
+/* Item 59: daily review */
+.hk-review-banner {
+  display: block; margin: 0 0 8px; padding: 8px 12px; border-radius: 10px; cursor: pointer; font-weight: 600;
+  background: var(--hk-purple-soft); border: 1px solid var(--hk-purple); color: var(--hk-text);
+}
+.hk-review-head { display: flex; justify-content: space-between; font-size: 0.95rem; margin-bottom: 6px; }
+.hk-review-prompt { font-size: 1.15rem; margin: 0; }
+.hk-lesson-map > .hk-btn[data-lesson="daily-review"] { margin: 6px 0 10px; }
+
+/* Item 60: gamification — level chip, toasts, confetti, quests, stars, combo */
+.hk-level-chip { display: inline-flex; align-items: center; gap: 6px; margin-top: 6px; font-size: 0.8rem; background: var(--hk-panel); border: 1px solid var(--hk-border); border-radius: 999px; padding: 3px 10px; }
+.hk-level-num { font-weight: bold; color: var(--hk-purple); }
+.hk-level-title { color: var(--hk-text); }
+.hk-level-bar { display: inline-block; width: 70px; height: 6px; border-radius: 3px; background: var(--hk-purple-soft); overflow: hidden; }
+.hk-level-bar span { display: block; height: 100%; background: var(--hk-purple); }
+.hk-level-xp { color: var(--hk-text-dim); }
+#hk-toasts { position: fixed; top: 12px; left: 50%; transform: translateX(-50%); z-index: 10000; display: flex; flex-direction: column; gap: 6px; align-items: center; pointer-events: none; }
+.hk-toast { background: #2a2a3a; color: #fff; padding: 7px 14px; border-radius: 999px; font-size: 0.85rem; box-shadow: 0 4px 14px rgba(0,0,0,0.18); animation: hk-toast-in 0.25s ease-out; transition: opacity 0.4s, transform 0.4s; }
+.hk-toast-big { background: var(--hk-purple); font-size: 1rem; font-weight: bold; padding: 10px 18px; }
+.hk-toast-out { opacity: 0; transform: translateY(-8px); }
+@keyframes hk-toast-in { from { opacity: 0; transform: translateY(-10px); } }
+.hk-confetti { position: fixed; inset: 0; pointer-events: none; z-index: 9999; overflow: hidden; }
+.hk-confetti i { position: absolute; top: -12px; width: 8px; height: 12px; border-radius: 2px; animation: hk-confetti-fall 2.2s ease-in forwards; }
+@keyframes hk-confetti-fall { to { top: 105%; transform: translateX(40px) rotate(720deg); } }
+.hk-quests { background: var(--hk-panel); border: 1px solid var(--hk-border); border-radius: 10px; padding: 10px 14px; margin: 8px 0; }
+.hk-quests h4 { margin: 0 0 6px; }
+.hk-quest { display: flex; gap: 8px; align-items: center; font-size: 0.88rem; margin: 3px 0; }
+.hk-quest-done { color: #217a3d; text-decoration: line-through; }
+.hk-stars { color: #e8b84b; font-size: 1.3rem; letter-spacing: 2px; }
+.hk-combo { font-weight: bold; color: var(--hk-accent-2); min-height: 1.2em; }
+.hk-optional-tag { font-size: 0.65rem; background: var(--hk-bg-2); border: 1px solid var(--hk-border); border-radius: 6px; padding: 1px 5px; margin-left: 4px; color: var(--hk-text-dim); }
+
+
+/* Item 60: phones in landscape (≈440pt tall). Lesson text used to push
+   the keyboard below the screen, so every step meant scrolling down to
+   the keys. Now: no roadmap sidebar here (it's on the "← Lessons" map),
+   buttons sit above the keyboard, and the falling blocks + keyboard stay
+   pinned to the bottom of the screen while the lesson text scrolls. */
+@media (orientation: landscape) and (max-height: 500px) {
+  .hk-lesson-sidebar { display: none; }
+  .hk-lessons-layout { display: block; }
+  .hk-lesson-player { display: flex; flex-direction: column; padding: 4px 0 0; }
+  .hk-lesson-player h2 { font-size: 1.05rem; margin: 2px 0 4px; }
+  .hk-lesson-content { order: 1; }
+  .hk-lesson-controls { order: 2; margin: 6px 0; }
+  .hk-lesson-highway { order: 3; position: sticky; bottom: 112px; z-index: 5; margin-top: 4px; }
+  .hk-lesson-highway.hk-highway-wrap { height: 54px; }
+  #hk-lesson-keyboard { order: 4; position: sticky; bottom: 0; z-index: 5; height: 112px; background: var(--hk-bg); }
+  .hk-mascot-avatar { width: 34px; height: 34px; }
+  .hk-mascot-bubble { padding: 8px 12px; font-size: 0.9rem; }
+  .hk-big-degree { font-size: 2rem; }
+  .hk-footer { padding-bottom: 8px; }
+}
+@media (orientation: landscape) and (max-height: 500px) {
+  #hk-lesson-keyboard:empty { display: none; }
+}
+
+/* "Did you know?" fun facts between lessons */
+.hk-funfact { position: fixed; inset: 0; z-index: 10001; background: rgba(32, 29, 43, 0.45); display: flex; align-items: center; justify-content: center; padding: 16px; animation: hk-funfact-in 0.25s ease-out; }
+.hk-funfact-card { background: var(--hk-panel); border-radius: 18px; max-width: 520px; width: 100%; max-height: 90vh; overflow-y: auto; padding: 18px 20px; box-shadow: 0 12px 40px rgba(0,0,0,0.25); border-top: 6px solid var(--hk-accent-2-soft); }
+.hk-funfact-card h3 { margin: 4px 0 8px; }
+.hk-funfact-card p { line-height: 1.5; }
+.hk-funfact-kicker { font-weight: 700; color: var(--hk-accent-2); letter-spacing: 0.5px; }
+.hk-funfact-note { font-size: 0.85rem; color: var(--hk-text-dim); font-style: italic; }
+.hk-funfact-open { margin-top: 8px; }
+@keyframes hk-funfact-in { from { opacity: 0; transform: scale(0.97); } to { opacity: 1; transform: none; } }
+
+@keyframes hk-tip-out { to { opacity: 0; visibility: hidden; } }
+
+/* Lesson complete: musical notes falling from the sky */
+.hk-notefall { position: fixed; inset: 0; pointer-events: none; z-index: 9999; overflow: hidden; }
+.hk-notefall span { position: absolute; top: -40px; font-weight: bold; text-shadow: 0 1px 2px rgba(0,0,0,0.15); animation-name: hk-note-fall, hk-note-sway; animation-timing-function: ease-in, ease-in-out; animation-iteration-count: 1, infinite; animation-direction: normal, alternate; animation-fill-mode: forwards, none; }
+@keyframes hk-note-fall { 0% { top: -40px; opacity: 0; } 10% { opacity: 1; } 85% { opacity: 1; } 100% { top: 105%; opacity: 0; } }
+@keyframes hk-note-sway { from { transform: translateX(-14px) rotate(-12deg); } to { transform: translateX(14px) rotate(12deg); } }
+
+/* People photos and click-to-load videos */
+.hk-people { display: flex; flex-wrap: wrap; gap: 10px; margin: 10px 0 4px; }
+.hk-person { margin: 0; width: 140px; }
+.hk-person img { width: 140px; height: 140px; object-fit: cover; object-position: 50% 25%; border-radius: 12px; border: 1px solid var(--hk-border); display: block; background: var(--hk-bg-2); }
+.hk-person figcaption { font-size: 0.78rem; margin-top: 4px; line-height: 1.3; }
+.hk-person figcaption span { display: block; color: var(--hk-text-dim); font-size: 0.68rem; }
+.hk-video { margin: 10px 0 4px; display: flex; flex-direction: column; gap: 4px; align-items: flex-start; }
+.hk-video-frame { position: relative; width: min(480px, 100%); aspect-ratio: 16 / 9; }
+.hk-video-frame iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; border-radius: 10px; }
+.hk-video .hk-note { font-size: 0.8rem; color: var(--hk-text-dim); }
+
+/* ===== Lessons as a chat (WhatsApp-style) ===== */
+.hk-lesson-sidebar { display: none !important; }
+.hk-lessons-layout { display: block; }
+.hk-chat { max-width: 720px; margin: 6px auto; }
+.hk-chat-thread { display: flex; flex-direction: column; gap: 10px; padding: 6px 0; }
+.hk-chat-msg { display: flex; align-items: flex-end; gap: 8px; animation: hk-chat-in 0.25s ease-out; }
+.hk-chat-them { justify-content: flex-start; }
+.hk-chat-me { justify-content: flex-end; }
+.hk-chat-avatar { width: 40px; height: 40px; border-radius: 50%; flex: 0 0 auto; background: var(--hk-bg-2); object-fit: cover; }
+.hk-chat-bubble { max-width: min(560px, 82%); padding: 10px 14px; border-radius: 18px; line-height: 1.45; box-shadow: 0 1px 2px rgba(0,0,0,0.08); }
+.hk-chat-them .hk-chat-bubble { background: var(--hk-panel); border: 1px solid var(--hk-border); border-bottom-left-radius: 4px; }
+.hk-chat-me .hk-chat-bubble { background: var(--hk-accent); color: #fff; border-bottom-right-radius: 4px; font-weight: 500; }
+.hk-chat-bubble h3 { margin: 0 0 6px; font-size: 1.02rem; }
+.hk-chat-bubble p { margin: 6px 0; }
+.hk-chat-bubble > :last-child { margin-bottom: 0; }
+.hk-chat-typing { display: inline-flex; gap: 4px; padding: 4px 2px; }
+.hk-chat-typing i { width: 7px; height: 7px; border-radius: 50%; background: var(--hk-text-dim); opacity: 0.4; animation: hk-typing 1s infinite; }
+.hk-chat-typing i:nth-child(2) { animation-delay: 0.15s; }
+.hk-chat-typing i:nth-child(3) { animation-delay: 0.3s; }
+.hk-chat-chips { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; margin: 10px 0 4px; }
+.hk-chat-chip { border: 2px solid var(--hk-accent); background: var(--hk-panel); color: var(--hk-accent); border-radius: 999px; padding: 9px 16px; font-size: 1rem; font-weight: 600; cursor: pointer; min-height: 44px; }
+.hk-chat-chip:active { background: var(--hk-accent); color: #fff; }
+.hk-chat-skip { border: none; background: none; color: var(--hk-text-dim); font-size: 0.85rem; cursor: pointer; min-height: 44px; }
+/* While the conversation is still going, keep the keyboard and buttons out of the way */
+.hk-chat-holding #hk-lesson-keyboard, .hk-chat-holding #hk-lesson-highway, .hk-chat-holding #hk-lesson-controls, .hk-chat-holding .hk-chat ~ * { display: none !important; }
+@keyframes hk-chat-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@keyframes hk-typing { 0%, 100% { opacity: 0.3; transform: translateY(0); } 50% { opacity: 1; transform: translateY(-3px); } }
+
+/* ===== Full-screen lesson ===== */
+body.hk-lesson-open .hk-header, body.hk-lesson-open .hk-tabs, body.hk-lesson-open .hk-footer, body.hk-lesson-open footer { display: none !important; }
+body.hk-lesson-open main { padding-top: env(safe-area-inset-top, 0px); }
+.hk-lesson-topbar { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; gap: 10px; padding: 8px 0; background: linear-gradient(var(--hk-bg) 80%, transparent); }
+.hk-lesson-topbar h2 { margin: 0; font-size: 1.1rem; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hk-lesson-topbar .hk-lesson-exit { width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--hk-border); background: var(--hk-panel); font-size: 1.1rem; cursor: pointer; padding: 0; flex: 0 0 auto; }
+
+/* ===== Today ===== */
+.hk-today { max-width: 640px; margin: 10px auto; display: flex; flex-direction: column; gap: 12px; }
+.hk-today-head { display: flex; align-items: center; gap: 12px; }
+.hk-today-head h2 { margin: 0; }
+.hk-today-mascot { width: 64px; height: 64px; border-radius: 50%; background: var(--hk-bg-2); }
+.hk-task { display: flex; align-items: center; gap: 14px; width: 100%; text-align: left; padding: 18px; border-radius: 18px; border: 1px solid var(--hk-border); background: var(--hk-panel); cursor: pointer; min-height: 84px; box-shadow: 0 2px 6px rgba(0,0,0,0.05); color: var(--hk-text); font-size: 1rem; }
+.hk-task:hover { border-color: var(--hk-accent); }
+.hk-task-icon { font-size: 1.8rem; flex: 0 0 auto; }
+.hk-task-body { flex: 1; display: flex; flex-direction: column; gap: 2px; }
+.hk-task-body span { color: var(--hk-text-dim); font-size: 0.9rem; }
+.hk-task-cta { background: var(--hk-accent); color: #fff; border-radius: 999px; padding: 8px 16px; font-weight: 600; }
+.hk-task-done { opacity: 0.7; }
+.hk-task-done .hk-task-cta { background: var(--hk-bg-2); color: var(--hk-text-dim); }
+.hk-today-fact { align-self: flex-start; }
+
+/* ===== Roadmap tab ===== */
+.hk-roadmap-page { max-width: 720px; margin: 10px auto; }
+.hk-roadmap-group { margin: 18px 0 6px; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 1px; color: var(--hk-text-dim); }
+.hk-roadmap-page .hk-roadmap-list { display: flex; flex-direction: column; gap: 6px; max-height: none; }
+.hk-roadmap-page .hk-roadmap-node { min-height: 52px; }
+.hk-roadmap-sub { display: block; font-size: 0.78rem; color: var(--hk-text-dim); font-weight: normal; }
+body.hk-lesson-open .hk-rotate-tip { display: none !important; }
+.hk-roadmap-page .hk-roadmap-here { position: static; margin-left: auto; align-self: center; }
+
+/* Song timeline: each chord label stays inside its own bar; bars too
+   narrow to read (lots of short chords on a phone) hide their label
+   instead of overlapping the next one. */
+.hk-timeline-chord { overflow: hidden; white-space: nowrap; font-size: 0.72rem; container-type: inline-size; }
+@container (max-width: 18px) { .hk-timeline-chord-label { display: none; } }
+
+/* ===== Day 1 micro-lessons: one message, one action ===== */
+.hk-micro { display: flex; align-items: flex-end; gap: 10px; max-width: 640px; margin: 10px auto; }
+.hk-micro-avatar { width: 56px; height: 56px; border-radius: 50%; background: var(--hk-bg-2); flex: 0 0 auto; }
+.hk-micro-bubble { background: var(--hk-panel); border: 1px solid var(--hk-border); border-radius: 20px; border-bottom-left-radius: 4px; padding: 14px 18px; font-size: 1.25rem; line-height: 1.5; box-shadow: 0 2px 6px rgba(0,0,0,0.06); animation: hk-chat-in 0.25s ease-out; }
+.hk-micro-bubble small { font-size: 0.8rem; color: var(--hk-text-dim); }
+.hk-micro-progress { margin-top: 6px; font-size: 1.1rem; color: var(--hk-accent); letter-spacing: 4px; }
+.hk-micro-done { font-size: 1.5rem; font-weight: 700; color: var(--hk-accent-2); }
+.hk-micro-next { font-size: 1.15rem; padding: 14px 26px; min-height: 52px; }
+
+/* ===== Playful chat cards ===== */
+.hk-micro-thread { max-width: 640px; margin: 8px auto; display: flex; flex-direction: column; gap: 10px; }
+.hk-micro-thread .hk-micro { margin: 0; animation: hk-pop 0.35s cubic-bezier(.2,1.4,.4,1); }
+.hk-micro-bubble { font-size: 1.3rem; border-radius: 22px; border-bottom-left-radius: 6px; background: #fff; border: 2px solid var(--hk-accent-soft); }
+.hk-micro-bubble b { color: var(--hk-accent); font-weight: 800; }
+.hk-micro-yay .hk-micro-bubble { background: linear-gradient(135deg, #fff3f8, #eef7ff); border-color: var(--hk-accent-2-soft); }
+.hk-micro-yay .hk-micro-avatar { animation: hk-hop 0.6s ease-out 2; }
+.hk-micro-oops .hk-micro-bubble { font-size: 1.1rem; background: #fff8e8; border-color: #f3d58a; animation: hk-wiggle 0.4s ease-in-out; }
+.hk-micro-done { font-size: 1.45rem; font-weight: 800; background: linear-gradient(90deg, var(--hk-accent-2), var(--hk-purple)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.hk-micro-next { font-size: 1.2rem; font-weight: 800; padding: 14px 30px; min-height: 56px; border-radius: 999px; border: none; color: #fff; background: linear-gradient(135deg, var(--hk-accent), var(--hk-purple)); box-shadow: 0 6px 16px rgba(138, 99, 210, 0.35); animation: hk-pop 0.4s cubic-bezier(.2,1.4,.4,1), hk-nudge 1.6s ease-in-out 0.6s infinite; }
+.hk-micro-choice { font-size: 1.15rem; padding: 12px 22px; border-radius: 999px; min-height: 52px; }
+@keyframes hk-pop { from { opacity: 0; transform: scale(0.85) translateY(8px); } to { opacity: 1; transform: none; } }
+@keyframes hk-hop { 0%, 100% { transform: translateY(0); } 40% { transform: translateY(-10px); } }
+@keyframes hk-wiggle { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-2deg); } 75% { transform: rotate(2deg); } }
+@keyframes hk-nudge { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.05); } }
+@media (prefers-reduced-motion: reduce) { .hk-micro-thread .hk-micro, .hk-micro-next, .hk-micro-yay .hk-micro-avatar, .hk-micro-oops .hk-micro-bubble { animation: none; } }
+
+/* ===== Popups: swipe up to dismiss ===== */
+.hk-toast { pointer-events: auto; touch-action: pan-x; }
+.hk-funfact-card, .hk-rotate-tip { touch-action: pan-x; }
+.hk-sideways { position: fixed; z-index: 10002; left: 12px; right: 12px; top: calc(10px + env(safe-area-inset-top, 0px)); display: flex; align-items: center; gap: 12px; padding: 14px 44px 18px 14px; border-radius: 20px; background: linear-gradient(135deg, #fff, #f3eeff); border: 2px solid var(--hk-purple-soft); box-shadow: 0 10px 30px rgba(60, 40, 120, 0.25); font-size: 1.05rem; line-height: 1.4; animation: hk-pop 0.35s cubic-bezier(.2,1.4,.4,1); touch-action: pan-x; }
+.hk-sideways b { color: var(--hk-purple); }
+.hk-sideways-phone { font-size: 2.2rem; animation: hk-rotate-hint 1.6s ease-in-out infinite; }
+.hk-sideways-x { position: absolute; top: 8px; right: 10px; border: none; background: none; font-size: 1.1rem; color: var(--hk-text-dim); cursor: pointer; }
+.hk-swipe-hint { position: absolute; bottom: 4px; left: 0; right: 0; text-align: center; font-size: 0.7rem; color: var(--hk-text-dim); }
+.hk-swipe-hint::before { content: ""; display: block; width: 36px; height: 4px; border-radius: 2px; background: var(--hk-border); margin: 0 auto 2px; }
+@keyframes hk-rotate-hint { 0%, 100% { transform: rotate(0deg); } 50% { transform: rotate(90deg); } }
+
+/* Big letter/number labels on keys (Day 1 "letters" and "count from G" cards) */
+.hk-key-notename-big { font-size: 0.85rem !important; font-weight: 800; color: var(--hk-purple); bottom: 8px; }
+
+/* ===== Landscape phones: the whole lesson fits on one screen, Next always visible ===== */
+@media (orientation: landscape) and (max-height: 500px) {
+  body.hk-lesson-open main { padding: 0 8px; }
+  body.hk-lesson-open .hk-lesson-player {
+    display: grid; height: 100dvh; padding: 4px 0 env(safe-area-inset-bottom, 0px);
+    grid-template-columns: 1fr auto; grid-template-rows: auto minmax(0, auto) 34px 1fr;
+    grid-template-areas: "top controls" "content content" "highway highway" "keys keys"; gap: 4px;
+  }
+  body.hk-lesson-open .hk-lesson-topbar { grid-area: top; position: static; padding: 0; background: none; }
+  body.hk-lesson-open .hk-lesson-topbar h2 { font-size: 0.95rem; }
+  body.hk-lesson-open .hk-lesson-topbar .hk-lesson-exit { width: 32px; height: 32px; }
+  body.hk-lesson-open #hk-lesson-controls { grid-area: controls; margin: 0; display: flex; gap: 6px; align-items: center; justify-content: flex-end; flex-wrap: nowrap; }
+  body.hk-lesson-open #hk-lesson-controls .hk-btn { min-height: 34px; padding: 4px 12px; font-size: 0.85rem; white-space: nowrap; }
+  body.hk-lesson-open .hk-micro-next { font-size: 0.95rem !important; padding: 6px 18px !important; min-height: 38px !important; }
+  body.hk-lesson-open #hk-lesson-content { grid-area: content; max-height: 34vh; overflow-y: auto; }
+  body.hk-lesson-open #hk-lesson-highway { grid-area: highway; height: 34px !important; min-height: 0; margin: 0; }
+  body.hk-lesson-open #hk-lesson-keyboard { grid-area: keys; margin: 0; min-height: 0; }
+  body.hk-lesson-open #hk-lesson-keyboard .hk-keyboard { height: 100% !important; }
+  .hk-micro-thread { margin: 0 auto; gap: 4px; max-width: none; }
+  .hk-micro-avatar { width: 34px; height: 34px; }
+  .hk-micro-bubble { font-size: 0.95rem; padding: 6px 12px; }
+  .hk-micro-done { font-size: 1.05rem; }
+  .hk-micro-oops .hk-micro-bubble { font-size: 0.9rem; }
+}
+.hk-key-notename-big { white-space: pre-line; line-height: 1.05; text-align: center; left: 0; right: 0; }
+.hk-key-group2 { box-shadow: inset 0 -10px 0 #ec8fb5 !important; }
+.hk-key-group3 { box-shadow: inset 0 -10px 0 #7fb8e6 !important; }
+.hk-lesson-back { border: 1px solid var(--hk-border); background: var(--hk-panel); border-radius: 999px; padding: 0 14px; height: 40px; font-size: 0.95rem; cursor: pointer; flex: 0 0 auto; color: var(--hk-text); }
+.hk-micro-bubble small { display: block; margin-top: 6px; font-size: 0.85rem; line-height: 1.35; }
+/* Day 1 cards: taller keys in portrait for small fingers */
+@media (orientation: portrait) { body.hk-lesson-open .hk-micro-thread ~ * .hk-keyboard, body.hk-lesson-open #hk-lesson-keyboard .hk-keyboard { height: 190px; } }
+@media (orientation: landscape) and (max-height: 500px) { .hk-lesson-back { height: 32px; padding: 0 10px; font-size: 0.8rem; } }
+
+/* Upload: big Play/Pause above the piano, note-number legend, song hints */
+.hk-upload-bigplay { display: block; width: 100%; margin: 10px 0 6px; min-height: 60px; font-size: 1.4rem; font-weight: 800; border: none; border-radius: 16px; color: #fff; cursor: pointer; background: linear-gradient(135deg, var(--hk-accent), var(--hk-purple)); box-shadow: 0 6px 16px rgba(138, 99, 210, 0.3); }
+.hk-upload-bigplay:active { transform: scale(0.98); }
+.hk-upload-legend { font-size: 0.85rem; color: var(--hk-text-dim); background: var(--hk-panel); border: 1px solid var(--hk-border); border-radius: 12px; padding: 8px 12px; margin: 6px 0; }
+.hk-upload-match-box { background: #f3eeff; border: 1px solid var(--hk-purple-soft); border-radius: 14px; padding: 10px 12px; margin: 8px 0; }
+.hk-upload-match-list { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0; }
+.hk-upload-match-list span { color: var(--hk-text-dim); font-weight: normal; }
+.hk-upload-match-box small { color: var(--hk-text-dim); }
+.hk-upload-input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.hk-upload-pick { display: inline-block; margin: 6px 0; padding: 14px 24px; border-radius: 999px; font-size: 1.15rem; font-weight: 800; color: #fff; cursor: pointer; background: linear-gradient(135deg, var(--hk-accent), var(--hk-purple)); box-shadow: 0 6px 16px rgba(138, 99, 210, 0.3); }
+.hk-upload-fine { font-size: 0.72rem; line-height: 1.35; color: var(--hk-text-dim); margin: 6px 0 0; opacity: 0.85; }
+
+/* "A2, A3, C4?" card: every letter has its own colour, the same in every group */
+.hk-key.hk-letter-C { background: #ffd6d6 !important; } .hk-key.hk-letter-D { background: #ffe6c7 !important; }
+.hk-key.hk-letter-E { background: #fff5bf !important; } .hk-key.hk-letter-F { background: #d8f5d0 !important; }
+.hk-key.hk-letter-G { background: #cfeff5 !important; } .hk-key.hk-letter-A { background: #d9e2ff !important; }
+.hk-key.hk-letter-B { background: #ecdcff !important; }
+.hk-key[class*="hk-letter-"] .hk-key-notename-big { font-size: 0.68rem !important; color: #3a3550; }
+.hk-key[class*="hk-letter-"].hk-key-highlight { background: #f4b8d0 !important; }
+.hk-upload-rec-box { display: flex; gap: 12px; align-items: center; background: #fff; border: 2px solid var(--hk-accent-2-soft); border-radius: 16px; padding: 10px 12px; margin: 8px 0; }
+.hk-upload-rec-box b { font-size: 1.15rem; }
+.hk-upload-rec-art { width: 64px; height: 64px; border-radius: 10px; object-fit: cover; flex: 0 0 auto; }
+.hk-upload-rec-artist { color: var(--hk-text-dim); font-size: 0.9rem; }
+.hk-upload-rec-links { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
+
+/* ===== Hayden the panda (flat, animated) =====
+   Calm by default (breathing, blinking, glancing); big moves play once or
+   twice, then Hayden settles back into a natural waiting pose. */
+.hk-panda { display: block; width: 100%; height: 100%; overflow: visible; }
+.hk-panda .hp-black { fill: #2a2a3a; }
+.hk-panda .hp-ear-in { fill: #4a4a5e; }
+.hk-panda .hp-pad { fill: #f0bfcf; }
+.hk-panda .hp-pupil { fill: #2a2a3a; }
+.hk-panda .hp-cheek { fill: #f7a1bf; opacity: 0.4; }
+.hk-panda .hp-line { fill: none; stroke: #fff; stroke-width: 4; stroke-linecap: round; }
+.hk-panda .hp-head .hp-line:not(.hp-white-line) { stroke: #2a2a3a; }
+.hk-panda .hp-bow path { fill: #8a63d2; }
+.hk-panda .hp-bow circle { fill: #6a45b5; }
+.hk-panda .hp-sweat { fill: #8fd0f5; }
+.hk-panda .hp-sparkles path { fill: #f5c542; }
+.hk-panda .hp-notes text, .hk-panda .hp-zzz text { font: 800 22px system-ui, sans-serif; fill: #8a63d2; }
+.hk-panda .hp-zzz text { fill: #4a9bc9; font-size: 18px; }
+.hk-panda .hpt-shout { font: 900 20px system-ui, sans-serif; fill: #e4573d; }
+.hk-panda .hpt-ugh { fill: #8a8399; font-size: 18px; }
+.hk-panda .hpt-count { fill: #3fb363; }
+.hk-panda .hpt-strand { fill: none; stroke: #f2c94c; stroke-width: 5; stroke-linecap: round; }
+.hk-panda g, .hk-panda path, .hk-panda rect, .hk-panda text, .hk-panda .hpt-shadow { transform-box: fill-box; }
+.hk-panda .hp-arm-l { transform-box: view-box; transform-origin: 56px 142px; }
+.hk-panda .hp-arm-r { transform-box: view-box; transform-origin: 144px 142px; }
+.hk-panda .hp-head { transform-box: view-box; transform-origin: 100px 150px; }
+.hk-panda .hp-leg-r { transform-box: view-box; transform-origin: 124px 196px; }
+.hk-panda .hp-all, .hk-panda .hp-live { transform-box: view-box; transform-origin: 100px 214px; }
+.hk-panda .hp-eyes, .hk-panda .hpt-orb, .hk-panda .hpt-shout { transform-origin: 50% 50%; }
+.hk-panda .hpt-swirl { transform-box: view-box; transform-origin: 100px 172px; }
+
+/* Resting poses */
+.hp-think .hp-head { transform: rotate(-7deg); }
+.hp-think .hp-arm-r, .hpi-bamboo .hp-arm-r { transform: rotate(-60deg); }
+.hp-oops .hp-arm-l { transform: rotate(35deg); } .hp-oops .hp-arm-r { transform: rotate(-35deg); }
+.hp-sing .hp-arm-r, .hpi-mic .hp-arm-r { transform: rotate(-140deg); }
+.hp-noodles .hp-arm-l { transform: rotate(-30deg); } .hp-noodles .hp-arm-r { transform: rotate(30deg); }
+.hp-qi .hp-arm-l { transform: rotate(-45deg); } .hp-qi .hp-arm-r { transform: rotate(45deg); }
+.hp-pushups .hp-body, .hp-pushups .hp-leg { display: none; }
+.hp-pushups .hp-arm-l { transform: rotate(40deg); } .hp-pushups .hp-arm-r { transform: rotate(-40deg); }
+.hp-situps .hp-all { transform: translate(64px, -58px) rotate(-90deg) scale(0.82); }
+.hp-situps .hp-arm-l { transform: rotate(165deg); } .hp-situps .hp-arm-r { transform: rotate(-165deg); }
+.hpi-balloon .hp-arm-r { transform: rotate(-170deg); }
+.hk-panda .hpt-hiya { opacity: 0; }
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Alive but calm: breathe, blink, glance around, the odd ear twitch */
+  .hk-panda .hp-live { animation: hp-breathe 3.6s ease-in-out infinite; }
+  .hk-panda .hp-eyes { animation: hp-blink 5s infinite; }
+  .hk-panda .hp-look { animation: hp-glance 8s ease-in-out infinite; }
+  .hk-panda .hp-ear-r { animation: hp-twitch 7s ease-in-out infinite; transform-origin: 30% 80%; }
+  /* Poses */
+  .hp-wave .hp-arm-r { animation: hp-wave 2.2s ease-in-out 1; }
+  .hp-cheer .hp-all, .hp-spin .hp-all { animation: hp-spin 0.75s cubic-bezier(.3,.7,.4,1) 1; transform-origin: 100px 120px; }
+  .hp-cheer .hp-arm-l, .hp-spin .hp-arm-l { animation: hp-arms-up-l 1.2s ease-out 1; }
+  .hp-cheer .hp-arm-r, .hp-spin .hp-arm-r { animation: hp-arms-up-r 1.2s ease-out 1; }
+  .hp-cheer .hp-sparkles { animation: hp-sparkle 1.4s ease-out 1 forwards; }
+  .hp-spin .hpt-swoosh { animation: hp-sparkle 0.8s ease-out 1 forwards; }
+  .hp-oops .hp-all { animation: hp-shake 0.5s ease-in-out 2; }
+  .hk-panda .hp-sweat { animation: hp-drip 1.4s ease-in 3 forwards; }
+  .hp-play .hpi-paw-l { animation: hp-tap 0.5s ease-in-out infinite; }
+  .hp-play .hpi-paw-r { animation: hp-tap 0.5s ease-in-out 0.25s infinite; }
+  .hp-play .hpi-pop text, .hp-sing .hp-notes text { animation: hp-float 1.8s ease-out infinite; }
+  .hp-play .hpi-pop text:nth-child(2), .hp-sing .hp-notes text:nth-child(2) { animation-delay: 0.9s; }
+  .hk-panda:not(.hp-play):not(.hp-sing) .hpi-pop text { opacity: 0; }
+  .hp-sleep .hp-zzz text { animation: hp-float 2.4s ease-out infinite; }
+  .hp-sleep .hp-zzz text:nth-child(2) { animation-delay: 0.8s; } .hp-sleep .hp-zzz text:nth-child(3) { animation-delay: 1.6s; }
+  /* Props */
+  .hpi-maracas .hp-arm-l { animation: hp-maraca-l 1.8s ease-in-out 1; }
+  .hpi-maracas .hp-arm-r { animation: hp-maraca-r 1.8s ease-in-out 1; }
+  .hpi-sunglasses .hpi-shades { animation: hp-peek 6s ease-in-out infinite; }
+  .hpi-headphones .hp-head { animation: hp-groove 1.6s ease-in-out infinite; }
+  .hpi-bamboo .hp-head { animation: hp-munch 4s ease-in-out infinite; }
+  .hpi-balloon .hpi-balloon-ball { animation: hp-float-soft 3s ease-in-out infinite; }
+  /* Tricks: a couple of goes, then settle */
+  .hp-kungfu .hp-all { animation: hp-hop 0.9s ease-in-out 2; }
+  .hp-kungfu .hp-leg-r { animation: hp-kick 0.9s ease-in-out 2; }
+  .hp-kungfu .hp-arm-l { animation: hp-chop 0.9s ease-in-out 2; }
+  .hp-kungfu .hpt-hiya { animation: hp-pop 1.8s ease-out 1; }
+  .hp-noodles .hpt-strand { stroke-dasharray: 30 10; animation: hp-slurp 0.6s linear 4; }
+  .hp-noodles .hpt-steam { animation: hp-float 2.4s ease-out infinite; }
+  .hp-noodles .hp-head { animation: hp-munch-fast 0.6s ease-in-out 4; }
+  .hp-qi .hp-all { animation: hp-levitate 2.4s ease-in-out 2; }
+  .hp-qi .hpt-orb { animation: hp-pulse 1.6s ease-in-out infinite; }
+  .hp-qi .hpt-swirl { animation: hp-whirl 2.4s linear infinite; }
+  .hp-qi .hpt-shadow { animation: hp-shadow 2.4s ease-in-out 2; transform-origin: 50% 50%; }
+  .hp-pushups .hp-head, .hp-pushups .hp-bow { animation: hp-push-down 0.9s ease-in-out 3; }
+  .hp-pushups .hp-arm-l { animation: hp-push-l 0.9s ease-in-out 3; }
+  .hp-pushups .hp-arm-r { animation: hp-push-r 0.9s ease-in-out 3; }
+  .hp-pushups .hpt-count { animation: hp-float 0.9s ease-out 3 forwards; }
+  .hp-situps .hp-all { animation: hp-situp 2.4s ease-in-out 2; }
+  .hp-situps .hpt-ugh { animation: hp-pop 2.4s ease-out 2 forwards; }
+}
+@keyframes hp-breathe { 0%, 100% { transform: scale(1, 1); } 50% { transform: scale(1.012, 1.02); } }
+@keyframes hp-blink { 0%, 94%, 100% { transform: scaleY(1); } 96% { transform: scaleY(0.1); } }
+@keyframes hp-glance { 0%, 30%, 100% { transform: translateX(0); } 38%, 50% { transform: translateX(-3px); } 58%, 70% { transform: translateX(3px); } 78% { transform: translateX(0); } }
+@keyframes hp-twitch { 0%, 88%, 100% { transform: rotate(0); } 91% { transform: rotate(10deg); } 94% { transform: rotate(-4deg); } }
+@keyframes hp-wave { 0% { transform: rotate(0); } 15% { transform: rotate(-150deg); } 32% { transform: rotate(-115deg); } 50% { transform: rotate(-150deg); } 68% { transform: rotate(-115deg); } 82% { transform: rotate(-150deg); } 100% { transform: rotate(0); } }
+@keyframes hp-spin { 0% { transform: translateY(0) rotate(0); } 25% { transform: translateY(-12px) rotate(0); } 80% { transform: translateY(-12px) rotate(360deg); } 100% { transform: translateY(0) rotate(360deg); } }
+@keyframes hp-arms-up-l { 0%, 60% { transform: rotate(150deg); } 100% { transform: rotate(0); } }
+@keyframes hp-arms-up-r { 0%, 60% { transform: rotate(-150deg); } 100% { transform: rotate(0); } }
+@keyframes hp-sparkle { 0% { opacity: 0; } 30%, 60% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes hp-shake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-4px); } 75% { transform: translateX(4px); } }
+@keyframes hp-drip { 0% { transform: translateY(0); opacity: 1; } 100% { transform: translateY(14px); opacity: 0; } }
+@keyframes hp-tap { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(5px); } }
+@keyframes hp-float { 0% { transform: translateY(6px); opacity: 0; } 30% { opacity: 1; } 100% { transform: translateY(-14px); opacity: 0; } }
+@keyframes hp-float-soft { 0%, 100% { transform: translateY(0) rotate(-4deg); } 50% { transform: translateY(-6px) rotate(4deg); } }
+@keyframes hp-maraca-l { 0%, 100% { transform: rotate(0); } 15%, 35%, 55%, 75% { transform: rotate(140deg); } 25%, 45%, 65% { transform: rotate(160deg); } }
+@keyframes hp-maraca-r { 0%, 100% { transform: rotate(0); } 15%, 35%, 55%, 75% { transform: rotate(-140deg); } 25%, 45%, 65% { transform: rotate(-160deg); } }
+@keyframes hp-peek { 0%, 70%, 100% { transform: translateY(0); } 76%, 88% { transform: translateY(12px); } }
+@keyframes hp-groove { 0%, 100% { transform: rotate(-3deg); } 50% { transform: rotate(3deg); } }
+@keyframes hp-munch { 0%, 80%, 100% { transform: translateY(0); } 84%, 92% { transform: translateY(2px) rotate(-2deg); } 88%, 96% { transform: translateY(0); } }
+@keyframes hp-munch-fast { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(2px) rotate(-2deg); } }
+@keyframes hp-hop { 0%, 100% { transform: translateY(0); } 40% { transform: translateY(-8px); } }
+@keyframes hp-kick { 0%, 20%, 100% { transform: rotate(0); } 40%, 65% { transform: rotate(-85deg); } }
+@keyframes hp-chop { 0%, 100% { transform: rotate(0); } 40%, 65% { transform: rotate(95deg); } }
+@keyframes hp-pop { 0% { transform: scale(0); opacity: 0; } 15% { transform: scale(1.2); opacity: 1; } 25%, 75% { transform: scale(1); opacity: 1; } 100% { opacity: 0; } }
+@keyframes hp-slurp { to { stroke-dashoffset: 40; } }
+@keyframes hp-levitate { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-12px); } }
+@keyframes hp-shadow { 0%, 100% { transform: scaleX(1); opacity: 0.12; } 50% { transform: scaleX(0.75); opacity: 0.06; } }
+@keyframes hp-pulse { 0%, 100% { transform: scale(0.9); } 50% { transform: scale(1.1); } }
+@keyframes hp-whirl { to { transform: rotate(360deg); } }
+@keyframes hp-push-down { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(16px); } }
+@keyframes hp-push-l { 0%, 100% { transform: rotate(40deg) scaleY(1); } 50% { transform: translateY(16px) rotate(40deg) scaleY(0.55); } }
+@keyframes hp-push-r { 0%, 100% { transform: rotate(-40deg) scaleY(1); } 50% { transform: translateY(16px) rotate(-40deg) scaleY(0.55); } }
+@keyframes hp-situp {
+  0%, 15% { transform: translate(64px, -58px) rotate(-90deg) scale(0.82); }
+  45% { transform: translate(64px, -58px) rotate(-62deg) scale(0.82); }
+  50% { transform: translate(64px, -58px) rotate(-66deg) scale(0.82); }
+  55% { transform: translate(64px, -58px) rotate(-60deg) scale(0.82); }
+  60% { transform: translate(64px, -58px) rotate(-65deg) scale(0.82); }
+  75%, 100% { transform: translate(64px, -58px) rotate(-90deg) scale(0.82); }
+}
+/* New panda containers */
+.hk-logo { width: 64px; height: 70px; display: block; margin: 0 auto 8px; }
+.hk-chat-avatar, .hk-micro-avatar, .hk-mascot-avatar, .hk-today-mascot { background: none !important; border-radius: 0 !important; overflow: visible; }
+.hk-chat-avatar { width: 46px; height: 50px; }
+.hk-micro-avatar { width: 58px; height: 64px; }
+.hk-today-mascot { width: 72px; height: 78px; }
+.hk-about-hero { width: 180px; height: 200px; margin: 0 auto; }
+.hk-empty-mascot { width: 110px; height: 120px; margin: 0 auto; }
+.hk-speed-mascot { width: 40px; height: 44px; }
+.hk-mascot-avatar { width: 50px; height: 55px; }
+/* Upload settings live below the piano */
+.hk-upload-settings { margin: 10px 0; border: 1px solid var(--hk-border); border-radius: 14px; background: var(--hk-panel); padding: 4px 12px; }
+.hk-upload-settings > summary { cursor: pointer; font-weight: 700; padding: 10px 0; list-style: none; }
+.hk-upload-settings > summary::-webkit-details-marker { display: none; }
+.hk-upload-guess { font-size: 1rem; font-weight: 700; }
+
+/* Keep the header below the iPhone notch / Dynamic Island */
+.hk-header { padding-top: calc(env(safe-area-inset-top, 0px) + 12px) !important; }
+body.hk-lesson-open .hk-lesson-topbar { padding-top: calc(env(safe-area-inset-top, 0px) + 6px); }
+.hk-lesson-count { flex: 0 0 auto; font-size: 0.8rem; font-weight: 800; color: var(--hk-purple); background: var(--hk-purple-soft); border-radius: 999px; padding: 4px 10px; }
+
+/* ===== Intro screen ===== */
+.hk-intro { position: fixed; inset: 0; z-index: 20000; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: calc(env(safe-area-inset-top, 0px) + 20px) 24px calc(env(safe-area-inset-bottom, 0px) + 24px); text-align: center; background: linear-gradient(160deg, #e3f3fb 0%, #fbe7f0 60%, #efe7fb 100%); transition: opacity 0.35s, transform 0.35s; overflow: hidden; }
+.hk-intro-out { opacity: 0; transform: scale(1.04); }
+body.hk-intro-open { overflow: hidden; }
+.hk-intro-panda { width: min(230px, 55vw); height: min(255px, 61vw); animation: hk-pop 0.6s cubic-bezier(.2,1.4,.4,1); }
+.hk-intro-title { margin: 4px 0 0; font-size: 2.6rem; font-weight: 900; background: linear-gradient(90deg, var(--hk-accent), var(--hk-accent-2), var(--hk-purple)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.hk-intro-tag { margin: 0; font-size: 1.15rem; color: var(--hk-text); max-width: 320px; }
+.hk-intro-progress { width: min(300px, 80vw); font-weight: 700; color: var(--hk-purple); }
+.hk-intro-go { margin-top: 10px; min-width: 240px; min-height: 60px; border: none; border-radius: 999px; font-size: 1.35rem; font-weight: 900; color: #fff; cursor: pointer; background: linear-gradient(135deg, var(--hk-accent), var(--hk-purple)); box-shadow: 0 10px 24px rgba(138, 99, 210, 0.35); animation: hk-pop 0.5s 0.2s cubic-bezier(.2,1.4,.4,1) both, hk-nudge 1.6s ease-in-out 1s infinite; }
+.hk-intro-notes span { position: absolute; font-size: 28px; color: var(--hk-accent-2); opacity: 0.5; animation: hk-intro-float 6s linear infinite; }
+.hk-intro-notes span:nth-child(1) { left: 10%; animation-delay: 0s; } .hk-intro-notes span:nth-child(2) { left: 30%; animation-delay: 1.2s; color: var(--hk-accent); }
+.hk-intro-notes span:nth-child(3) { left: 55%; animation-delay: 2.4s; color: var(--hk-purple); } .hk-intro-notes span:nth-child(4) { left: 75%; animation-delay: 3.6s; } .hk-intro-notes span:nth-child(5) { left: 90%; animation-delay: 4.8s; color: var(--hk-accent); }
+@keyframes hk-intro-float { from { top: 105%; transform: rotate(-10deg); } to { top: -10%; transform: rotate(10deg); } }
+@media (orientation: landscape) and (max-height: 500px) { .hk-intro { flex-direction: row; flex-wrap: wrap; gap: 4px 24px; } .hk-intro-panda { width: 150px; height: 165px; } .hk-intro-title { font-size: 2rem; } }
+
+/* ===== Today hero ===== */
+.hk-hero { display: flex; align-items: center; gap: 14px; width: 100%; text-align: left; border: none; cursor: pointer; border-radius: 24px; padding: 18px; color: var(--hk-text); background: linear-gradient(135deg, #e3f3fb, #fbe7f0); box-shadow: 0 8px 22px rgba(74, 155, 201, 0.18); }
+.hk-hero-panda { width: 110px; height: 122px; flex: 0 0 auto; }
+.hk-hero-body { flex: 1; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.hk-hero-kicker { font-size: 0.85rem; font-weight: 800; color: var(--hk-purple); text-transform: uppercase; letter-spacing: 0.5px; }
+.hk-hero-title { font-size: 1.35rem; font-weight: 900; }
+.hk-hero-bar { height: 10px; border-radius: 999px; background: rgba(255,255,255,0.8); overflow: hidden; }
+.hk-hero-bar span { display: block; height: 100%; border-radius: 999px; background: linear-gradient(90deg, var(--hk-accent), var(--hk-purple)); }
+.hk-hero-meta { font-size: 0.82rem; color: var(--hk-text-dim); }
+.hk-hero-cta { align-self: flex-start; margin-top: 4px; padding: 10px 22px; border-radius: 999px; font-weight: 900; font-size: 1.05rem; color: #fff; background: linear-gradient(135deg, var(--hk-accent), var(--hk-purple)); animation: hk-nudge 1.6s ease-in-out infinite; }
+.hk-today-sub { margin: 10px 0 0; font-size: 0.85rem; text-transform: uppercase; letter-spacing: 1px; color: var(--hk-text-dim); }
+.hk-rotate-tip { display: none !important; }
+
+/* Light purple chat bubbles (instead of blue) */
+.hk-chat-me .hk-chat-bubble { background: #a99cf5; color: #fff; }
+.hk-chat-chip { border-color: #a99cf5; color: #7b68e0; }
+.hk-chat-chip:active { background: #a99cf5; color: #fff; }
+.hk-micro-bubble { border-color: #d8d0fb; }
+.hk-micro-bubble b, .hk-chat-bubble b { color: #7b68e0; }
+.hk-chat-me .hk-chat-bubble b { color: #fff; }
+.hk-chat-them .hk-chat-bubble { border-color: #e4defc; }
+.hk-chat-bubble p { margin: 8px 0; }
+
+/* Back button must always be tappable: toasts never block taps, and the
+   sideways popup sits below the lesson's top bar. */
+#hk-toasts, .hk-toast { pointer-events: none !important; }
+body.hk-lesson-open #hk-toasts { top: calc(env(safe-area-inset-top, 0px) + 64px); }
+body.hk-lesson-open .hk-sideways { top: calc(env(safe-area-inset-top, 0px) + 64px); }
+.hk-lesson-topbar { position: relative; z-index: 10003; }
+/* Auto-advance countdown: the Next button fills from left to right */
+.hk-micro-next-auto { position: relative; overflow: hidden; }
+.hk-micro-next-auto::after { content: ""; position: absolute; left: 0; bottom: 0; height: 5px; width: 100%; background: rgba(255,255,255,0.75); transform-origin: left; animation: hk-countdown var(--hk-auto, 2s) linear forwards; }
+@keyframes hk-countdown { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+
+/* ===== Custom icons ===== */
+.hk-icon { display: inline-block; vertical-align: -0.2em; flex: 0 0 auto; }
+.hk-btn .hk-icon, .hk-upload-pick .hk-icon { margin-right: 4px; }
+.hk-task-icon .hk-icon { display: block; }
+.hk-micro-wrong { opacity: 0.45; text-decoration: line-through; }
+.hk-micro-choice { min-width: 110px; }
+.hk-next-reward { display: flex; gap: 12px; align-items: center; padding: 14px 16px; border-radius: 18px; background: #fff8e6; border: 2px dashed #f2b630; }
+.hk-next-reward > div > b { display: block; }
+.hk-next-reward span { display: block; }
+.hk-next-reward span { font-size: 0.85rem; color: var(--hk-text-dim); }
+
+/* ===== Day complete + rewards ===== */
+.hk-daydone { position: fixed; inset: 0; z-index: 20001; display: flex; align-items: center; justify-content: center; padding: 20px; background: rgba(42, 30, 80, 0.45); transition: opacity 0.3s; }
+.hk-daydone-out { opacity: 0; }
+.hk-daydone-card { width: min(420px, 100%); max-height: 92vh; overflow-y: auto; text-align: center; background: linear-gradient(160deg, #fff, #f6f0ff); border-radius: 28px; padding: 22px 20px; box-shadow: 0 20px 50px rgba(60, 40, 120, 0.35); animation: hk-pop 0.45s cubic-bezier(.2,1.4,.4,1); }
+.hk-daydone-panda { width: 140px; height: 160px; margin: -10px auto 0; }
+.hk-daydone-card h2 { margin: 4px 0; font-size: 1.8rem; font-weight: 900; background: linear-gradient(90deg, var(--hk-accent), var(--hk-purple)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.hk-daydone-streak { display: inline-flex; align-items: center; gap: 6px; margin: 6px 0 10px; padding: 6px 16px; border-radius: 999px; background: #fff1e4; color: #c45a10; font-weight: 800; }
+.hk-daydone-streak b { font-size: 1.6rem; }
+.hk-daydone-label { margin: 6px 0; font-size: 0.8rem; font-weight: 800; letter-spacing: 1px; text-transform: uppercase; color: var(--hk-purple); }
+.hk-reward { display: flex; gap: 12px; align-items: center; text-align: left; margin: 6px 0; padding: 10px 12px; border-radius: 16px; background: #fff; border: 2px solid var(--hk-purple-soft); animation: hk-pop 0.5s 0.2s cubic-bezier(.2,1.4,.4,1) both; }
+.hk-reward b { display: block; } .hk-reward span { font-size: 0.85rem; color: var(--hk-text-dim); }
+.hk-daydone-next { margin: 10px 0; font-size: 0.9rem; color: var(--hk-text-dim); }
+.hk-daydone-go { margin-top: 8px; min-width: 220px; min-height: 56px; border: none; border-radius: 999px; font-size: 1.25rem; font-weight: 900; color: #fff; cursor: pointer; background: linear-gradient(135deg, var(--hk-accent), var(--hk-purple)); box-shadow: 0 10px 24px rgba(138, 99, 210, 0.35); }
+
+/* Reward: golden piano keys */
+body.hk-gold-keys .hk-key-white { background: linear-gradient(#fff9e3, #f6dd8f) !important; border-color: #e6c562 !important; }
+body.hk-gold-keys .hk-key-black { background: linear-gradient(#5a4310, #2e2206) !important; }
+
+/* ===== Practice home + song player ===== */
+.hk-ph { max-width: 720px; margin: 10px auto; }
+.hk-ph-upload { background: linear-gradient(135deg, #f3eeff, #fbe7f0); border-radius: 22px; padding: 16px; }
+.hk-ph-upload-head { display: flex; align-items: center; gap: 12px; }
+.hk-ph-upload-head h2 { margin: 0; }
+.hk-ph-upload-head p { margin: 4px 0; color: var(--hk-text-dim); }
+.hk-ph-panda { width: 80px; height: 90px; flex: 0 0 auto; }
+.hk-ph-title { margin: 20px 0 8px; }
+.hk-ph-list { display: flex; flex-direction: column; gap: 8px; }
+.hk-ph-song { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; padding: 12px 14px; border-radius: 16px; border: 1px solid var(--hk-border); background: var(--hk-panel); cursor: pointer; color: var(--hk-text); min-height: 64px; }
+.hk-ph-song:hover { border-color: var(--hk-purple); }
+.hk-ph-song-body { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+.hk-ph-song-body span { font-size: 0.85rem; color: var(--hk-text-dim); }
+.hk-ph-tag { font-size: 0.72rem; font-weight: 800; color: #b07800; background: #fff3cc; border-radius: 999px; padding: 3px 8px; }
+.hk-player-bar { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; gap: 8px; padding: calc(env(safe-area-inset-top, 0px) + 6px) 0 8px; background: var(--hk-bg); }
+.hk-player-title { flex: 1; min-width: 0; text-align: center; display: flex; flex-direction: column; }
+.hk-player-title span { font-size: 0.8rem; color: var(--hk-text-dim); }
+.hk-player-tip { font-size: 0.85rem; color: var(--hk-text-dim); margin: 4px 0 8px; }
+/* Player: just the falling chords, piano and Play. Extra options stay out of the way. */
+.hk-practice-simple .hk-practice-header, .hk-practice-simple .hk-mode-picker, .hk-practice-simple .hk-mode-desc,
+.hk-practice-simple .hk-upload-section, .hk-practice-simple .hk-playbyear-section, .hk-practice-simple #hk-camera-panel,
+.hk-practice-simple #hk-calibration-panel, .hk-practice-simple #hk-ear-status { display: none !important; }
+.hk-practice-simple .hk-practice { display: flex; flex-direction: column; }
+.hk-practice-simple #hk-practice-controls { order: -1; }
+.hk-practice-simple #hk-playpause { width: 100%; min-height: 58px; font-size: 1.3rem; font-weight: 900; border: none; border-radius: 16px; color: #fff; background: linear-gradient(135deg, var(--hk-accent), var(--hk-purple)); }
+.hk-practice-simple .hk-speed-picker { order: 10; }
+.hk-ms-upload { cursor: pointer; }
+.hk-today-links { display: flex; gap: 8px; flex-wrap: wrap; }
+.hk-share-btn { border-color: #d8d0fb; color: #7b68e0; font-weight: 700; }
+.hk-player-share { margin: 0 0 8px; }
+.hk-daydone-share { margin: 8px 0 0; }
+.hk-share-pop { position: fixed; inset: 0; z-index: 20005; background: rgba(42,30,80,0.4); display: flex; align-items: flex-end; justify-content: center; padding: 16px; }
+.hk-share-card { width: min(420px, 100%); background: #fff; border-radius: 22px; padding: 16px; animation: hk-pop 0.3s ease-out; padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px)); }
+.hk-share-row { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; }
+
+/* Song player: cover art, key and the chords section by section */
+.hk-player-bar { justify-content: space-between; }
+.hk-song-card { display: flex; gap: 14px; align-items: center; margin: 6px 0 12px; }
+.hk-song-art { flex: 0 0 auto; width: 92px; height: 92px; border-radius: 18px; overflow: hidden; display: grid; place-items: center; background: linear-gradient(135deg, var(--hk-accent), var(--hk-purple)); box-shadow: 0 6px 18px rgba(90, 60, 160, 0.22); }
+.hk-song-art span { color: #fff; font-weight: 900; font-size: 1.6rem; }
+.hk-song-art img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.hk-song-info { min-width: 0; }
+.hk-song-info h2 { margin: 0; font-size: 1.35rem; line-height: 1.2; }
+.hk-song-info p { margin: 2px 0 8px; color: var(--hk-text-dim); }
+.hk-song-key { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; background: #efe9ff; color: #6a45b5; font-weight: 800; font-size: 0.9rem; }
+.hk-song-prog { background: var(--hk-panel); border: 1px solid var(--hk-border); border-radius: 16px; padding: 10px 12px; margin-bottom: 10px; }
+.hk-song-prog-title { font-weight: 800; font-size: 0.85rem; color: #8a63d2; text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 6px; }
+.hk-song-prog-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 10px; padding: 5px 0; border-top: 1px dashed var(--hk-border); }
+.hk-song-prog-row:first-of-type { border-top: none; }
+.hk-song-prog-row span { font-size: 0.85rem; color: var(--hk-text-dim); }
+.hk-song-prog-row b { display: flex; gap: 6px; flex-wrap: wrap; }
+.hk-song-prog-row i { font-style: normal; font-weight: 900; min-width: 34px; text-align: center; padding: 3px 8px; border-radius: 10px; background: #fff; border: 2px solid #d9d0f5; color: #2a2a3a; }
+.hk-player-share { margin: 14px 0 8px; display: flex; justify-content: center; }
+/* Simple player: our card shows the key and chords; no tap tempo here */
+.hk-practice-simple .hk-practice-meta, .hk-practice-simple #hk-tap-tempo { display: none !important; }
+.hk-switch { display: inline-block; min-width: 34px; margin-left: 4px; padding: 1px 8px; border-radius: 999px; background: #e6e1f2; color: #6b6585; font-size: 0.8rem; font-weight: 800; }
+.hk-switch-on { background: #3fb363; color: #fff; }
+.hk-drums-toggle { display: inline-flex; align-items: center; gap: 6px; }
+
+/* Same letter = same colour, in every octave (A1, A2, A3… all purple) */
+.hk-key.hk-letter-A { background: #c9b6f7 !important; } .hk-key.hk-letter-B { background: #f7a9a9 !important; }
+.hk-key.hk-letter-C { background: #fcc98a !important; } .hk-key.hk-letter-D { background: #f6e27f !important; }
+.hk-key.hk-letter-E { background: #b6e6a4 !important; } .hk-key.hk-letter-F { background: #9fdde3 !important; }
+.hk-key.hk-letter-G { background: #a9c4f7 !important; }
+/* A lit key keeps its letter colour; a purple ring shows it's the one to press */
+.hk-key[class*="hk-letter-"].hk-key-highlight { box-shadow: inset 0 0 0 4px #6a45b5, 0 0 0 2px #6a45b5 !important; filter: saturate(1.4); }
+.hk-daydone-sub { margin: -4px 0 10px; font-weight: 700; color: #6a45b5; }
+/* All 24 chords */
+.hk-chord-chart { margin: 8px 0 8px 64px; display: flex; flex-direction: column; gap: 8px; }
+.hk-chord-chart-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.hk-chord-chart-row span { width: 100%; font-weight: 800; font-size: 0.85rem; color: #6a45b5; }
+.hk-chord-chip { min-width: 44px; padding: 7px 8px; border-radius: 12px; border: 2px solid #d9d0f5; background: #fff; font-weight: 900; font-size: 0.95rem; cursor: pointer; }
+.hk-chord-chip-on { background: #8a63d2; border-color: #8a63d2; color: #fff; }
+/* Song cards and song lessons */
+.hk-micro-song { margin: 8px 0 8px 64px; display: flex; flex-direction: column; gap: 8px; }
+.hk-micro-song-btns { display: flex; flex-wrap: wrap; gap: 8px; }
+.hk-song-lesson { display: flex; flex-direction: column; gap: 10px; margin-top: 8px; }
+.hk-song-lesson-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; }
+.hk-song-lesson-head b { font-size: 1.25rem; }
+.hk-song-lesson-head span:not(.hk-song-key) { color: var(--hk-text-dim); }
+.hk-choose-list { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
+@media (max-width: 520px) { .hk-chord-chart, .hk-micro-song { margin-left: 0; } }
+.hk-player-video { margin: 0 0 10px; }
+
+/* Wait for me */
+.hk-wait-panel { margin: 8px 0; padding: 12px 14px; border-radius: 16px; background: #f4efff; border: 2px solid #d9d0f5; }
+.hk-wait-panel > b { display: flex; align-items: center; gap: 6px; font-size: 1.05rem; }
+.hk-wait-panel p { margin: 6px 0; }
+.hk-wait-mic-note { display: flex; gap: 6px; align-items: flex-start; font-size: 0.92rem; }
+.hk-wait-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.hk-wait-status { display: flex; align-items: center; gap: 6px; margin: 6px 0; padding: 10px 12px; border-radius: 14px; background: #fff7e0; border: 2px solid #f2b630; font-size: 1.05rem; }
+.hk-wait-status span { color: var(--hk-text-dim); font-size: 0.9rem; }
+.hk-wait-status.hk-wait-ok { background: #e6f7ea; border-color: #3fb363; }
+
+/* Chord Ear Gym */
+.hk-gym-head { display: flex; align-items: center; gap: 10px; font-size: 0.95rem; }
+.hk-gym-head b { flex: 1; color: #6a45b5; }
+.hk-gym-streak { display: inline-flex; align-items: center; gap: 2px; font-weight: 900; }
+.hk-gym-panda { width: 110px; height: 124px; margin: 6px auto 0; }
+.hk-gym-ask { text-align: center; font-size: 1.3rem; font-weight: 900; margin: 6px 0 10px; }
+.hk-gym-choices { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.hk-gym-choice { padding: 16px 8px; border-radius: 16px; border: 3px solid #d9d0f5; background: #fff; font-size: 1.4rem; font-weight: 900; cursor: pointer; }
+.hk-gym-choice:disabled { cursor: default; opacity: 0.7; }
+.hk-gym-right { border-color: #3fb363 !important; background: #e6f7ea !important; opacity: 1 !important; }
+.hk-gym-wrong { border-color: #e4573d !important; background: #fde8e4 !important; opacity: 1 !important; }
+.hk-gym-yes { text-align: center; font-weight: 800; color: #2f8a4b; }
+.hk-gym-no { text-align: center; font-weight: 700; }
+.hk-gym-compare { display: flex; justify-content: center; gap: 8px; }
+
+/* The "learn more" bubble: impossible to miss */
+.hk-chat-chips { flex-direction: column; align-items: flex-end; }
+.hk-chat-hint { font-size: 0.85rem; font-weight: 700; color: #8a63d2; }
+.hk-chat-chip { background: linear-gradient(135deg, #a99cf5, #8a63d2) !important; color: #fff !important; border: none !important; font-size: 1.05rem; font-weight: 800; padding: 12px 18px; border-radius: 22px 22px 6px 22px; box-shadow: 0 6px 16px rgba(138, 99, 210, 0.35); }
+.hk-chat-chip-go { display: inline-block; margin-left: 6px; font-size: 1.3rem; line-height: 1; }
+.hk-chat-skip { background: none; border: none; color: var(--hk-text-dim); font-size: 0.8rem; text-decoration: underline; cursor: pointer; padding: 2px 4px; }
+@media (prefers-reduced-motion: no-preference) {
+  .hk-chat-chip { animation: hk-chip-pulse 1.6s ease-in-out infinite; }
+  .hk-chat-chip-go { animation: hk-chip-nudge 1.6s ease-in-out infinite; }
+}
+@keyframes hk-chip-pulse { 0%, 100% { transform: scale(1); box-shadow: 0 6px 16px rgba(138, 99, 210, 0.35); } 50% { transform: scale(1.04); box-shadow: 0 8px 22px rgba(138, 99, 210, 0.55); } }
+@keyframes hk-chip-nudge { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(4px); } }
+/* Little keyboard pictures inside chat bubbles */
+.hk-keys-pic { display: block; width: 100%; height: auto; margin: 8px 0 4px; }
+
+/* Key letters: always centred on their own key, never on the line between
+   two keys, and on white keys always below the black keys, on a small
+   white badge so they read clearly on any key colour. */
+.hk-key .hk-key-notename-big { left: 50% !important; right: auto !important; transform: translateX(-50%) !important; }
+.hk-key-white .hk-key-letter { top: auto; bottom: 14%; }
+.hk-key-white .hk-key-notename, .hk-key-white .hk-key-letter {
+  background: rgba(255, 255, 255, 0.92); border-radius: 7px; padding: 1px 4px; min-width: 1.1em; text-align: center;
+  box-shadow: 0 1px 2px rgba(42, 42, 58, 0.18); color: #2a2a3a;
+}
+.hk-phone-note { display: flex; gap: 8px; align-items: flex-start; margin: 6px 0 6px 64px; padding: 8px 12px; border-radius: 14px; background: #fff7e0; border: 1px dashed #f2b630; font-size: 0.88rem; color: #5a4a2a; }
+.hk-phone-note .hk-icon { flex: 0 0 auto; margin-top: 1px; }
+@media (max-width: 520px) { .hk-phone-note { margin-left: 0; } }
+
+/* ===== Clean home ===== */
+.hk-level-chip { display: none !important; }
+.hk-tagline { margin: 2px 0 0; font-size: 1rem; font-weight: 600; color: var(--hk-text-dim); }
+.hk-header h1 { margin: 2px 0 0; font-size: 1.6rem; }
+.hk-header .hk-logo { width: 56px; height: 62px; }
+.hk-tabs { display: grid !important; grid-template-columns: repeat(3, 1fr); gap: 10px; padding: 0 16px; margin: 10px auto 14px; max-width: 560px; }
+.hk-tab { display: flex !important; flex-direction: column; align-items: center; justify-content: center; gap: 6px; min-height: 92px; padding: 10px 6px !important;
+  border-radius: 20px !important; border: 2px solid #e6e0f7 !important; background: #fff !important; box-shadow: 0 6px 16px rgba(90, 60, 160, 0.10);
+  font-size: 1rem !important; font-weight: 800 !important; color: #3a2d6b !important; }
+.hk-tab .hk-icon { width: 38px; height: 38px; }
+.hk-tab-active { border-color: #8a63d2 !important; background: linear-gradient(160deg, #f4efff, #fff) !important; box-shadow: 0 8px 22px rgba(138, 99, 210, 0.28); }
+.hk-today-clean { max-width: 560px; margin: 0 auto; padding: 0 16px; }
+.hk-today-clean .hk-hero { width: 100%; }
+/* Footer links (privacy, credits) only on My songs, not on the home screen */
+body[data-tab="lessons"] .hk-footer, body:not([data-tab]) .hk-footer, body[data-tab="practice"] .hk-footer { display: none; }
+.hk-home-upload { display: flex; align-items: center; gap: 12px; width: 100%; margin-top: 14px; padding: 14px 16px; border-radius: 20px; border: 2px dashed #c9b6f7; background: #fff; text-align: left; cursor: pointer; box-shadow: 0 4px 12px rgba(90, 60, 160, 0.08); }
+.hk-home-upload > span:nth-child(2) { flex: 1; display: flex; flex-direction: column; }
+.hk-home-upload b { font-size: 1.1rem; color: #3a2d6b; }
+.hk-home-upload > span:nth-child(2) > span { font-size: 0.9rem; color: var(--hk-text-dim); }
+.hk-home-upload-go { padding: 8px 14px; border-radius: 999px; background: linear-gradient(135deg, var(--hk-accent), var(--hk-purple)); color: #fff; font-weight: 800; }
+
+/* ===== Song library: Netflix-style rows (scroll sideways in a row, down between genres) ===== */
+.hk-lib-row { margin: 6px 0 18px; }
+.hk-lib-row h3 { margin: 0 0 8px; padding: 0 2px; font-size: 1.15rem; font-weight: 900; color: #3a2d6b; }
+.hk-lib-scroll { display: flex; gap: 12px; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x proximity; padding: 2px 2px 10px; margin: 0 -16px; padding-left: 16px; padding-right: 16px; scrollbar-width: none; scroll-padding-inline: 16px; -webkit-overflow-scrolling: touch; }
+.hk-lib-scroll::-webkit-scrollbar { display: none; }
+.hk-lib-card { flex: 0 0 auto; width: 138px; scroll-snap-align: start; display: flex; flex-direction: column; gap: 3px; text-align: left; background: none; border: none; padding: 0; cursor: pointer; }
+.hk-lib-art { position: relative; display: block; width: 138px; height: 138px; border-radius: 14px; overflow: hidden; background: linear-gradient(135deg, #a99cf5, #4a9bc9); box-shadow: 0 6px 16px rgba(42, 30, 80, 0.18); }
+.hk-lib-art img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 0.25s; }
+.hk-lib-card:active .hk-lib-art img, .hk-lib-card:hover .hk-lib-art img { transform: scale(1.05); }
+.hk-lib-initials { display: grid; place-items: center; width: 100%; height: 100%; color: #fff; font-size: 3rem; font-weight: 900; }
+.hk-lib-play { position: absolute; right: 8px; bottom: 8px; filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.35)); }
+.hk-lib-tag { position: absolute; left: 6px; top: 6px; display: inline-flex; align-items: center; gap: 3px; padding: 2px 8px; border-radius: 999px; background: rgba(255, 255, 255, 0.92); font-size: 0.72rem; font-weight: 800; color: #3a2d6b; }
+.hk-lib-title { font-weight: 800; font-size: 0.95rem; line-height: 1.2; color: var(--hk-text); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.hk-lib-artist { font-size: 0.8rem; color: var(--hk-text-dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+@media (min-width: 768px) { .hk-lib-card, .hk-lib-art { width: 168px; } .hk-lib-art { height: 168px; } }
+
+/* "Hayden Keys" in our purple, everywhere it's written as a title */
+.hk-header h1, .hk-intro-title { background: none !important; -webkit-background-clip: border-box !important; background-clip: border-box !important; color: #8a63d2 !important; -webkit-text-fill-color: #8a63d2 !important; font-weight: 900; }
+
+/* Lesson screens: one safe-area gap (main already has it), and card text
+   sized so the keyboard stays on screen. */
+body.hk-lesson-open .hk-lesson-topbar { padding-top: 6px !important; }
+.hk-micro-bubble { font-size: 1.08rem !important; line-height: 1.42 !important; padding: 12px 16px !important; }
+.hk-micro-bubble .hk-keys-pic { max-width: 300px; margin: 6px auto 4px; }
+@media (min-width: 768px) { .hk-micro-bubble { font-size: 1.2rem !important; } }
+@media (max-width: 520px) { body.hk-lesson-open .hk-lesson-highway { height: 84px !important; } }
+
+/* Same-letter colours on the keyboard: only the bottom part of each key */
+.hk-key.hk-letter-A { background: linear-gradient(to top, #c9b6f7 0 34%, #f5f3fa 34%) !important; }
+.hk-key.hk-letter-B { background: linear-gradient(to top, #f7a9a9 0 34%, #f5f3fa 34%) !important; }
+.hk-key.hk-letter-C { background: linear-gradient(to top, #fcc98a 0 34%, #f5f3fa 34%) !important; }
+.hk-key.hk-letter-D { background: linear-gradient(to top, #f6e27f 0 34%, #f5f3fa 34%) !important; }
+.hk-key.hk-letter-E { background: linear-gradient(to top, #b6e6a4 0 34%, #f5f3fa 34%) !important; }
+.hk-key.hk-letter-F { background: linear-gradient(to top, #9fdde3 0 34%, #f5f3fa 34%) !important; }
+.hk-key.hk-letter-G { background: linear-gradient(to top, #a9c4f7 0 34%, #f5f3fa 34%) !important; }
+
+.hk-home-credit { margin: 22px 0 8px; text-align: center; font-size: 0.75rem; color: var(--hk-text-dim); }
+.hk-home-credit a { color: inherit; }
+
+/* How it works: technology tour + tip jar */
+.hk-tech h2 { margin-bottom: 2px; color: #8a63d2; }
+.hk-tech-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 12px; margin: 12px 0 18px; }
+.hk-tech-card { background: #fff; border: 2px solid #ece6fb; border-radius: 18px; padding: 14px; display: flex; flex-direction: column; gap: 6px; box-shadow: 0 4px 12px rgba(90, 60, 160, 0.08); }
+.hk-tech-card b { font-size: 1.1rem; color: #3a2d6b; }
+.hk-tech-card p { margin: 0; font-size: 0.92rem; color: var(--hk-text-dim); line-height: 1.45; }
+.hk-home-how { display: inline-flex; align-items: center; gap: 6px; margin: 18px auto 0; padding: 8px 14px; border-radius: 999px; border: 1px solid #e6dcfb; background: #fff; color: #6a45b5; font-weight: 700; font-size: 0.9rem; cursor: pointer; }
+.hk-today-clean { text-align: center; }
+.hk-today-clean > button:not(.hk-home-how) { text-align: left; }
+.hk-part-pick { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 0 0 10px; }
+.hk-part { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 10px 6px; border-radius: 16px; border: 2px solid #e6dcfb; background: #fff; font-weight: 800; color: #3a2d6b; cursor: pointer; }
+.hk-part small { font-weight: 600; color: var(--hk-text-dim); font-size: 0.78rem; }
+.hk-part-on { border-color: #8a63d2; background: #f4efff; }
+.hk-part:disabled { opacity: 0.5; cursor: default; }
+
+/* Song player order: falling notes, piano, chords timeline, then Play/Pause,
+   then the settings with Wait for me and its microphone choice together. */
+.hk-practice-simple #hk-highway { order: 1; }
+.hk-practice-simple #hk-practice-keyboard { order: 2; }
+.hk-practice-simple #hk-sections { order: 3; }
+.hk-practice-simple #hk-timeline { order: 4; }
+.hk-practice-simple #hk-wait-status { order: 5; }
+.hk-practice-simple #hk-practice-controls { order: 6 !important; margin-top: 10px; }
+.hk-practice-simple .hk-speed-picker { order: 10 !important; }
+.hk-practice-simple #hk-wait-panel { order: 11; }
+
+/* Swiping up/down on the keyboard (or the falling notes) scrolls the page;
+   tapping a key still plays it. */
+.hk-keyboard, .hk-highway-wrap { touch-action: pan-y !important; }
+
+/* Portrait tip: turn sideways. Hidden in landscape. */
+.hk-rotate-hint { display: flex; gap: 8px; align-items: flex-start; margin: 0 0 10px; padding: 10px 12px; border-radius: 14px; background: #f4efff; border: 1px dashed #c9b6f7; font-size: 0.9rem; color: #3a2d6b; }
+@media (orientation: landscape) { .hk-rotate-hint { display: none; } }
+
+/* Landscape song player: one screen with falling notes, piano, chords and Play. */
+@media (orientation: landscape) and (max-height: 520px) {
+  body.hk-song-open .hk-header, body.hk-song-open .hk-tabs, body.hk-song-open .hk-footer { display: none !important; }
+  body.hk-song-open main { padding: env(safe-area-inset-top, 0px) max(10px, env(safe-area-inset-right, 0px)) 0 max(10px, env(safe-area-inset-left, 0px)); }
+  body.hk-song-open #panel-practice { display: flex; flex-direction: column; }
+  body.hk-song-open .hk-player-bar { order: 0; padding: 4px 0 !important; position: static; }
+  body.hk-song-open .hk-player-bar .hk-btn { padding: 6px 12px; min-height: 0; font-size: 0.9rem; }
+  body.hk-song-open #hk-player { order: 1; }
+  body.hk-song-open .hk-part-pick { order: 2; margin-top: 8px; }
+  body.hk-song-open .hk-song-card, body.hk-song-open .hk-song-prog, body.hk-song-open .hk-player-tip { order: 3; }
+  body.hk-song-open .hk-player-video, body.hk-song-open .hk-player-share { order: 4; }
+  .hk-practice-simple #hk-highway { height: 72px !important; }
+  .hk-practice-simple #hk-highway .hk-highway-wrap, .hk-practice-simple .hk-highway-wrap { height: 72px !important; }
+  .hk-practice-simple .hk-keyboard { height: 128px !important; }
+  .hk-practice-simple #hk-sections { display: none; }
+  .hk-practice-simple #hk-timeline { height: 30px !important; margin: 4px 0 !important; }
+  .hk-practice-simple #hk-practice-controls { margin-top: 4px !important; display: flex; gap: 8px; }
+  .hk-practice-simple #hk-playpause { min-height: 42px !important; font-size: 1.05rem !important; flex: 1; }
+}
+
+/* Upload player: tidy settings */
+.hk-upload-settings { border: none !important; background: none !important; padding: 0 !important; margin: 12px 0 !important; }
+.hk-upload-settings > summary { display: inline-flex !important; align-items: center; gap: 8px; padding: 10px 18px !important; border-radius: 999px; background: linear-gradient(135deg, #a99cf5, #8a63d2); color: #fff; font-weight: 800; font-size: 1.05rem; box-shadow: 0 6px 16px rgba(138, 99, 210, 0.3); }
+.hk-upload-settings > summary .hk-icon { filter: brightness(0) invert(1); }
+.hk-upload-settings[open] > summary { margin-bottom: 10px; }
+.hk-set-row { display: grid; grid-template-columns: 96px 1fr; align-items: center; gap: 10px; padding: 8px 12px; background: #fff; border: 1px solid #ece6fb; border-radius: 14px; margin-bottom: 8px; }
+.hk-set-row > span { font-weight: 800; color: #3a2d6b; font-size: 0.92rem; }
+.hk-seg { display: flex; background: #f1ecff; border-radius: 12px; padding: 3px; gap: 3px; }
+.hk-seg button { flex: 1; border: none; background: none; padding: 8px 6px; border-radius: 9px; font-weight: 700; font-size: 0.88rem; color: #5a4a8a; cursor: pointer; white-space: nowrap; }
+.hk-seg button.hk-speed-active { background: #fff; color: #6a45b5; box-shadow: 0 1px 4px rgba(90, 60, 160, 0.2); }
+.hk-upload-hands { font-size: 0.85rem; color: var(--hk-text-dim); margin: 6px 0; text-align: center; }
+.hk-hand-l, .hk-hand-r { display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 6px; font-weight: 900; font-size: 0.75rem; color: #fff; }
+.hk-hand-l { background: #e7849c; } .hk-hand-r { background: #4a9bc9; }
+.hk-notename-l { color: #b4415f !important; } .hk-notename-r { color: #2c6f96 !important; }
+.hk-upload-wait { margin: 6px 0; padding: 10px 12px; border-radius: 14px; background: #fff7e0; border: 2px solid #f2b630; font-size: 0.98rem; }
+.hk-upload-wait.hk-wait-ok { background: #e6f7ea; border-color: #3fb363; }
+.hk-upload-wait small { color: var(--hk-text-dim); }
+.hk-upload-guess { width: 100%; margin: 6px 0; }
+.hk-seg button { overflow: hidden; text-overflow: ellipsis; min-width: 0; padding: 8px 4px; }
+.hk-upload-match-list { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.hk-match-chip { border: 1px solid #e6dcfb; background: #fff; border-radius: 999px; padding: 6px 12px; font-weight: 700; font-size: 0.85rem; color: #3a2d6b; cursor: pointer; }
+
+/* Opening splash: the two piano cats' show (css/cats.css). */
+.hk-intro-cats { width: min(420px, 90vw); aspect-ratio: 400 / 240; animation: hk-pop 0.6s cubic-bezier(.2,1.4,.4,1); }
+@media (orientation: landscape) and (max-height: 500px) { .hk-intro-cats { width: 300px; } }
+.hk-header .hk-logo { width: 62px; height: 62px; }
+
+/* One animation per card: the two cats' scene sits on the first message. */
+.hk-avatar-scene { width: 132px !important; height: 80px !important; flex: 0 0 auto; }
+@media (max-width: 520px) { .hk-avatar-scene { width: 96px !important; height: 58px !important; } }
+.hk-micro-reply, .hk-chat-them:not(:first-child) { margin-left: 0; }
+.hk-avatar-scene { width: 180px !important; height: 108px !important; border-radius: 12px; overflow: hidden; background: #fff; }
+@media (max-width: 520px) { .hk-avatar-scene { width: 132px !important; height: 80px !important; } }
+
+/* Home stage: the pianos and the cats, a new scene each visit */
+.hk-home-stage { width: 100%; aspect-ratio: 400 / 240; border-radius: 20px; overflow: hidden; background: linear-gradient(#fbf8ff, #f1eafc); box-shadow: 0 6px 22px rgba(80, 50, 140, 0.12); }
+.hk-intro-logo { width: min(200px, 50vw); aspect-ratio: 1; animation: hk-pop 0.6s cubic-bezier(.2,1.4,.4,1); filter: drop-shadow(0 10px 22px rgba(80,50,140,.3)); }
+.hk-header .hk-logo { width: 48px !important; height: 48px !important; }
+.hk-teach { margin: 6px 0 8px; padding: 8px 12px; border-radius: 12px; background: #f1ecff; }
+.hk-teach summary { cursor: pointer; font-weight: 800; color: #6b4fc8; font-size: 0.92rem; }
+.hk-teach[open] summary { margin-bottom: 8px; }
+.hk-inspire { margin: 10px 0; padding: 10px 12px; border-radius: 12px; background: linear-gradient(135deg, #2b2140, #46306e); color: #fbf6ff; }
+.hk-inspire-title { font-weight: 800; margin-bottom: 6px; }
+.hk-inspire .hk-note { color: #e8dcff; }
+.hk-inspire-blurb { margin: 6px 0 0; font-size: 0.88rem; opacity: 0.92; }
+
+/* Tip jar: a quiet, collapsed line at the bottom of home (app only). */
+.hk-tipjar { max-width: 420px; margin: 22px auto 0; border-top: 1px solid var(--hk-border); color: var(--hk-text-dim); text-align: center; }
+.hk-tipjar summary { list-style: none; display: inline-flex; align-items: center; gap: 6px; padding: 12px 10px 4px; font-size: 0.86rem; font-weight: 600; letter-spacing: 0.02em; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.hk-tipjar summary::-webkit-details-marker { display: none; }
+.hk-tipjar summary small { font-weight: 400; font-size: 0.74rem; opacity: 0.75; }
+.hk-tipjar summary::after { content: ""; width: 6px; height: 6px; margin-left: 2px; border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; transform: translateY(-2px) rotate(45deg); transition: transform 0.25s ease; }
+.hk-tipjar[open] summary::after { transform: translateY(1px) rotate(-135deg); }
+.hk-tipjar::details-content { block-size: 0; overflow: hidden; transition: block-size 0.3s ease, content-visibility 0.3s allow-discrete; }
+.hk-tipjar[open]::details-content { block-size: auto; }
+@supports (interpolate-size: allow-keywords) { .hk-tipjar { interpolate-size: allow-keywords; } }
+.hk-tipjar-body { padding: 4px 6px 10px; animation: hk-tip-in 0.3s ease; }
+@keyframes hk-tip-in { from { opacity: 0; transform: translateY(-4px); } }
+.hk-tipjar-body p { margin: 4px auto 12px; max-width: 34ch; font-size: 0.84rem; line-height: 1.45; }
+.hk-tip-list { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; }
+.hk-tip { min-width: 84px; display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 9px 12px; border-radius: 14px; border: 1px solid var(--hk-border); background: var(--hk-panel); color: var(--hk-text); font: inherit; cursor: pointer; transition: border-color 0.2s, transform 0.15s; }
+.hk-tip b { font-size: 1rem; font-weight: 700; }
+.hk-tip span { font-size: 0.72rem; color: var(--hk-text-dim); letter-spacing: 0.03em; }
+.hk-tip:hover, .hk-tip:focus-visible { border-color: var(--hk-accent); }
+.hk-tip:active { transform: scale(0.97); }
+.hk-tip:disabled { opacity: 0.55; }
+.hk-tip-note { display: block; font-size: 0.74rem; opacity: 0.8; margin-top: 10px !important; }
+.hk-tip-thanks .hk-tip-icon { color: var(--hk-accent); }
+/* All 4 chords on one keyboard (lesson card "Count to 5"). */
+.hk-four-chords-wrap { margin: 8px 0; }
+.hk-four-chords { width: 100%; max-width: 420px; height: auto; display: block; }
+/* Cartoon hands over the keyboard, showing which finger plays which key. */
+.hk-hands { position: absolute; inset: 0; pointer-events: none; z-index: 4; }
+.hk-palm { position: absolute; top: -2%; height: 14%; border-radius: 0 0 40% 40% / 0 0 100% 100%; background: #f2c8a5; border: 1.5px solid #c98f6a; opacity: 0.93; }
+.hk-finger { position: absolute; top: 4%; height: 18%; border-radius: 999px; background: linear-gradient(90deg, #eab894, #f6d2b4 45%, #e8b28d); border: 1.5px solid #c98f6a; box-sizing: border-box; opacity: 0.93; transition: height 0.35s cubic-bezier(.3,1.4,.5,1); display: flex; align-items: flex-end; justify-content: center; }
+.hk-thumb { top: 8%; }
+.hk-hands-on .hk-finger { height: calc(var(--tip) - 4%); }
+.hk-hands-on .hk-thumb { height: calc(var(--tip) - 8%); }
+.hk-finger span { font: 800 clamp(8px, 1.6vw, 12px)/1 system-ui, sans-serif; color: #7a4a2c; margin-bottom: 3px; }
+.hk-finger-down { background: linear-gradient(90deg, #e9ae86, #f7cdaa 45%, #e5a77e); box-shadow: 0 3px 6px rgba(0,0,0,0.25); }
+.hk-finger-down span { color: #fff; background: #8a63d2; border-radius: 999px; padding: 2px 4px; }
+.hk-hand-left .hk-finger-down span { background: #e5739a; }
+@media (prefers-reduced-motion: reduce) { .hk-finger { transition: none; } }
+.hk-footer-small { font-size: 0.8em; opacity: 0.75; margin-left: 6px; }
+.hk-how-cta { display: flex; justify-content: center; margin: 22px 0 8px; }
+.hk-phone-note-small { font-size: 12.5px; line-height: 1.4; color: var(--hk-muted, #6d6880); margin: 10px 4px 0; text-align: center; }
+/* The chord you're on, above the keys on song cards. */
+.hk-micro-now { display: flex; align-items: baseline; justify-content: center; gap: 10px; margin: 6px 0 4px; }
+.hk-micro-now b { font: 900 34px/1 system-ui, sans-serif; color: var(--hk-accent, #7c5cff); }
+.hk-now-label { font: 700 12px/1 system-ui, sans-serif; text-transform: uppercase; letter-spacing: .08em; color: var(--hk-muted, #6d6880); }
+.hk-now-next { font: 600 14px/1 system-ui, sans-serif; color: var(--hk-muted, #6d6880); }
+
+/* 2026-10-18: the "Now / next" banner keeps its height even when empty, so
+   the keys never jump; four-chord chips; two-hand chord names; notes. */
+.hk-micro-now { min-height: 38px; align-items: center; }
+.hk-micro-now:empty::before { content: ""; }
+.hk-four-chips { margin: 8px 0 8px 64px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.hk-four-chip { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 4px; border-radius: 12px; border: 2px solid var(--c); background: #fff; color: var(--c); cursor: pointer; font: inherit; }
+.hk-four-chip b { font-size: 1.3rem; font-weight: 900; }
+.hk-four-chip span { font-size: 0.72rem; font-weight: 700; color: #5a5470; }
+.hk-four-chip-on { background: var(--c); color: #fff; }
+.hk-four-chip-on span { color: #fff; }
+.hk-chart-keys { margin: 4px 0 8px 64px; min-height: 2.6em; font-size: 0.95rem; color: #3a2d6b; }
+.hk-whole-note, .hk-teacher-note, .hk-small-note { font-size: 0.86rem; line-height: 1.4; color: #5a5470; margin: 2px 0 0; }
+.hk-teacher-note { background: #f3eefe; border-radius: 10px; padding: 8px 10px; color: #4b3a86; font-weight: 600; }
+.hk-practice-simple #hk-practice-now { order: 2; }
+@media (max-width: 520px) { .hk-four-chips, .hk-chart-keys { margin-left: 0; } }
+
+/* ===== Uploads: "Every note" view (Onsets and Frames, bars, loop) ===== */
+.hk-upload-quick { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 6px; }
+.hk-upload-quick .hk-seg { flex: 1 1 260px; min-width: 0; }
+.hk-upload-loopnote { margin: 0 0 6px; padding: 6px 10px; border-radius: 10px; background: #fff6d6; border: 1px solid #f2d27a; font-size: 0.85rem; color: #6b5310; display: flex; align-items: center; gap: 6px; }
+.hk-upload-bar { display: inline-block; padding: 1px 8px; margin-right: 6px; border-radius: 999px; background: #f1ecff; color: #6a45b5; font-size: 0.8rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+.hk-vel-soft, .hk-vel-strong { display: inline-block; width: 14px; height: 10px; border-radius: 3px; vertical-align: middle; background: var(--hk-accent-soft); }
+.hk-vel-soft { opacity: 0.45; }
+.hk-vel-strong { box-shadow: inset 0 0 0 2px #1d4f6e; }
+.hk-upload-vel-legend.hk-hidden { display: none; }
+
+/* ===== Bar-by-bar songs (Oct 2026): where you are in the song ===== */
+.hk-practice-where, .hk-now-where { display: block; text-align: center; font: 700 13px/1.3 system-ui, sans-serif; color: var(--hk-muted, #6d6880); margin: -2px 0 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.hk-practice-simple #hk-practice-where { order: 2; }
+.hk-micro-now { flex-wrap: wrap; }
+.hk-now-where { flex-basis: 100%; margin: 2px 0 0; font-size: 12px; }
+.hk-part-pick-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.hk-part-pick-3 .hk-part small { font-size: 0.72rem; text-align: center; }
+
+/* Pinch zoom is allowed. iPhones also zoom in by themselves when a text box or
+   menu smaller than 16px is tapped, so keep these at 16px on touch screens. */
+@media (pointer: coarse) {
+  input[type="search"], select { font-size: 16px !important; }
+}
